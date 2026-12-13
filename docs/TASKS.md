@@ -39,7 +39,7 @@ Status menjadi `Selesai` setelah Pull Request di-merge oleh ketua.
 
 | ID | Judul | Pemilik | Fase | Bergantung pada | Status |
 | --- | --- | --- | --- | --- | --- |
-| [T01](#t01-proyek-flutter-dan-konfigurasi) | Proyek Flutter dan konfigurasi | Agus Prasetya | 1 | – | Belum mulai |
+| [T01](#t01-proyek-flutter-dan-konfigurasi) | Proyek Flutter dan konfigurasi | Agus Prasetya | 1 | – | Selesai |
 | [T02](#t02-migrasi-database-dan-seed_dev) | Migrasi database dan seed_dev | Agus Prasetya | 1 | – | Belum mulai |
 | [T03](#t03-tema-data-bersama-dan-utilitas) | Tema, data bersama, dan utilitas | Agus Prasetya | 1 | T01 | Belum mulai |
 | [T04](#t04-komponen-bersama-dan-locationservice) | Komponen bersama dan LocationService | Agus Prasetya | 1 | T03 | Belum mulai |
@@ -107,7 +107,7 @@ Hanya dikerjakan oleh Agus Prasetya. Tujuannya agar aplikasi dapat dijalankan se
   1. Ketua menyalin `env.example` menjadi `..\nyayur.env` dan mengisi nilainya sendiri (bukan agen).
   2. Jalankan `flutter run --dart-define-from-file=..\nyayur.env` di HP Android: aplikasi terbuka dengan nama "Nyayur" tanpa error inisialisasi di log.
   3. Jalankan tanpa `--dart-define-from-file`: tampil pesan bahwa env belum diisi, aplikasi tidak crash.
-- **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T01: Proyek Flutter dan konfigurasi` dibuka; ditambah `git grep -nE "eyJ|sb_publishable_|sb_secret_"` tidak menemukan apa pun.
+- **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T01: Proyek Flutter dan konfigurasi` dibuka; ditambah `git grep -nE "eyJ|sb_publishable_|sb_secret_" -- . ':!docs'` tidak menemukan apa pun.
 
 ### T02 Migrasi database dan seed_dev
 
@@ -162,8 +162,9 @@ Hanya dikerjakan oleh Agus Prasetya. Tujuannya agar aplikasi dapat dijalankan se
 - **Yang dikerjakan:**
   - `services/`: `LocationService` untuk memeriksa dan meminta izin lokasi, mengambil posisi saat ini tanpa menyimpannya (LK-03), membedakan izin ditolak dan GPS mati, serta membuka pengaturan lokasi atau aplikasi (LK-06). Provider menerimanya lewat konstruktor agar dapat diganti fake di test.
   - `widgets/`: `LoadingView`, `EmptyView` (pesan dan tombol aksi opsional), `ErrorView` ("Tidak ada koneksi internet" atau "Gagal memuat data", dengan tombol **Coba lagi**), `ConfirmDialog`, `PriceText`, `DistanceText` (format LK-05, tidak tampil jika jarak tidak ada), `StatusBadge` (warna [3.2](ARCHITECTURE.md#32-badge-status-pesanan)), dan `OsmTileLayer` (ubin OpenStreetMap, atribusi, `userAgentPackageName` `id.ac.undiksha.nyayur`).
+  - `widgets/` juga berisi komponen skeleton ([3.6](ARCHITECTURE.md#36-komponen-bersama-format-dan-tata-letak)): `SkeletonBox` (kotak abu-abu dari `colorScheme` dengan animasi denyut pelan, tanpa paket tambahan), `SkeletonList`, `SkeletonGrid`, dan `SkeletonDetail`, yang dipakai saat memuat di S03, S05, S07, S09, S10, S11, S15, dan S16.
   - `ProductCard` dan `MapPreview` tidak dibuat di sini; keduanya dibuat di T15 dan T10.
-  - Widget test untuk setiap komponen, tanpa internet.
+  - Widget test untuk setiap komponen, termasuk keempat komponen skeleton, tanpa internet.
 - **Langkah uji di HP:** belum ada screen yang memakai komponen ini. Pastikan aplikasi tetap terbuka tanpa error; komponen diverifikasi lewat widget test, lalu di HP pada T06 (`LoadingView`, `ErrorView`), T11 dan T16 (`LocationService`, `OsmTileLayer`), serta T22 (`StatusBadge`).
 - **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T04: Komponen bersama dan LocationService` dibuka.
 
@@ -229,7 +230,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
 - **Aturan bisnis terkait:** AK-02, AK-04, AK-06
 - **Yang dikerjakan:**
   - `AccountScreen` ([S03](ARCHITECTURE.md#s03-akun-saya)): foto profil atau inisial, nama, label peran, email, nomor HP, dan patokan lokasi pengambilan untuk petani; menu Edit Profil, Tentang Aplikasi, dan Keluar.
-  - `ProfileProvider` memuat profil lewat `ProfileRepository`, dengan kondisi memuat dan gagal koneksi.
+  - `ProfileProvider` memuat profil lewat `ProfileRepository`, dengan kondisi memuat (`SkeletonDetail`) dan gagal koneksi.
   - Keluar: `ConfirmDialog`, lalu `AuthProvider` mengakhiri sesi dan membuka S01. Cache keranjang dihapus oleh `CartProvider` yang mendengarkan `AuthProvider` (T20), tidak dipanggil dari S03 ([5.3](ARCHITECTURE.md#53-ketergantungan-antarmodul)).
   - Rute S04 dan Tentang Aplikasi (masih placeholder) didaftarkan di `account_routes.dart`.
   - Widget test: memuat, gagal koneksi dengan Coba lagi, tampilan petani dan pembeli, dialog keluar.
@@ -326,7 +327,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
   - `FarmerProductRepository` (produk milik sendiri yang tidak diarsipkan, beserta URL foto dari bucket `product-photos`), model `FarmerProduct`, dan `MyProductsProvider`.
   - Rute S06 dan S07 (masih placeholder) didaftarkan di `farmer_products_routes.dart`.
   - Kartu boleh memakai `ProductCard` (T15) jika sudah ada di `main`; S05 tidak menunggu T15.
-  - Widget test kondisi memuat, kosong, gagal koneksi, dan filter chip.
+  - Widget test kondisi memuat (`SkeletonList`), kosong, gagal koneksi, dan filter chip.
 - **Langkah uji di HP:**
   1. P1 membuka tab Produk Saya: produk seed tampil, termasuk yang berstok 0 dan yang nonaktif.
   2. Chip Aktif, Nonaktif, dan Habis menyaring daftar; tarik layar memuat ulang.
@@ -346,7 +347,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
   - `ProductFormScreen` ([S06](ARCHITECTURE.md#s06-form-tambahedit-produk)) untuk mode tambah dan edit, dengan `ProductFormProvider`; kategori dari `CategoryRepository` di core.
   - 1–3 foto dari kamera atau galeri lewat `image_picker`, dikompres dengan lebar maksimal 1080 px dan kualitas 80% (PR-04), foto pertama menjadi foto utama; izin kamera ditolak → pesan dan pilihan galeri.
   - `FarmerProductRepository`: menambah dan mengubah produk, mengunggah foto ke `product-photos` dengan path `<farmer_id>/<product_id>/<nama-file>.jpg`, dan menghapus foto yang dibuang dari Storage.
-  - ID produk baru sudah dibutuhkan sebelum foto diunggah (path di [4.5](ARCHITECTURE.md#45-row-level-security-dan-storage)). Cara mendapatkannya diputuskan di rencana task tanpa menambah paket; jika ternyata membutuhkan paket, perubahan `lib/core/`, atau migrasi, berhenti dan laporkan ke ketua.
+  - ID produk baru sudah dibutuhkan sebelum foto diunggah (path di [4.5](ARCHITECTURE.md#45-row-level-security-dan-storage)). ID produk baru dibuat di aplikasi dengan paket `uuid`.
   - Validasi sesuai spesifikasi, indikator progres saat menyimpan, isian tidak hilang saat gagal, dialog "Buang perubahan?".
   - Unit test provider serta widget test validasi, menyimpan, dan gagal.
 - **Langkah uji di HP:**
@@ -368,7 +369,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
 - **Yang dikerjakan:**
   - `MyProductDetailScreen` ([S07](ARCHITECTURE.md#s07-detail-produk-saya)): galeri foto, data produk, badge status, pengubah stok cepat (−, +, isian, Simpan stok), saklar Aktif, tombol Edit (ke S06) dan Arsipkan (dialog, lalu kembali ke S05). Produk yang sudah diarsipkan menampilkan pesan lalu kembali ke S05.
   - `FarmerProductRepository`: mengubah stok, mengubah status aktif, dan mengarsipkan lewat `archived_at`, tanpa hapus permanen (PR-05). Screen memakai provider modul yang ada di [5.1](ARCHITECTURE.md#51-daftar-komponen) (misalnya `MyProductsProvider`), karena tidak ada provider khusus S07.
-  - Widget test kondisi memuat dan gagal koneksi, validasi stok, serta dialog arsip.
+  - Widget test kondisi memuat (`SkeletonDetail`) dan gagal koneksi, validasi stok, serta dialog arsip.
 - **Langkah uji di HP:**
   1. P1 membuka produk dari S05, menaikkan stok dengan + lalu Simpan stok → stok baru tampil di S05, dan di S10 akun B1 setelah T17 ada di `main`.
   2. Isi stok 10000 → pesan di bawah field.
@@ -403,7 +404,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
   - `CatalogHomeScreen` ([S09](ARCHITECTURE.md#s09-beranda-katalog)): pencarian dengan jeda 400 ms, chip Semua dan 7 kategori dari `CategoryRepository`, banner GPS dengan tombol meminta izin atau membuka pengaturan (LK-06), grid `ProductCard`, 20 produk sekali muat saat scroll, tarik untuk memuat ulang, ketuk kartu ke S10.
   - `CatalogRepository` (RPC `get_catalog`; `lat` dan `lng` kosong jika GPS tidak tersedia), model `CatalogProduct`, dan `CatalogProvider` yang menerima repository dan `LocationService` lewat konstruktor; didaftarkan di `catalog_providers.dart`.
   - Rute S10 (masih placeholder) didaftarkan di `catalog_routes.dart`.
-  - Kondisi skeleton, kosong, hasil pencarian kosong dengan tombol hapus pencarian dan filter, serta gagal koneksi.
+  - Kondisi memuat (`SkeletonGrid`), kosong, hasil pencarian kosong dengan tombol hapus pencarian dan filter, serta gagal koneksi.
   - Unit test provider (pencarian, kategori, GPS ditolak) dan widget test keempat kondisi dengan fake.
 - **Langkah uji di HP:**
   1. B1 membuka Beranda: produk seed P1 dan P2 terurut dari yang terdekat dengan label jarak; produk berstok 0 dan produk nonaktif tidak tampil.
@@ -424,7 +425,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
   - `ProductDetailScreen` ([S10](ARCHITECTURE.md#s10-detail-produk)): galeri foto yang dapat digeser, data produk, stok tersedia, kartu petani (foto, nama, jarak) ke S11, pengatur jumlah, tombol Tambah ke Keranjang dengan snackbar "Ditambahkan ke keranjang" dan aksi Lihat ke S13, serta ikon keranjang dengan jumlah item.
   - `ProductDetailProvider`; `CatalogRepository` membaca detail produk. Jarak dihitung di aplikasi dengan rumus Haversine dari core ([4.4](ARCHITECTURE.md#44-fungsi-dan-trigger-database)).
   - Memakai `CartProvider` dan `CartItem` dari modul `orders` tanpa mengeditnya ([5.3](ARCHITECTURE.md#53-ketergantungan-antarmodul)). Jika butuh method baru di sana, laporkan ke Putu Krisna Wiryatama.
-  - Validasi jumlah 1 sampai sisa stok dikurangi jumlah di keranjang, dengan pesan "Jumlah di keranjang sudah mencapai stok"; stok 0 menampilkan "Habis" dan tombol nonaktif; kondisi produk tidak tersedia lagi.
+  - Validasi jumlah 1 sampai sisa stok dikurangi jumlah di keranjang, dengan pesan "Jumlah di keranjang sudah mencapai stok"; stok 0 menampilkan "Habis" dan tombol nonaktif; kondisi memuat (`SkeletonDetail`) dan produk tidak tersedia lagi.
   - Rute S11 (masih placeholder) didaftarkan di `catalog_routes.dart`.
   - Widget test kondisi dan validasi jumlah dengan fake.
 - **Langkah uji di HP:**
@@ -447,7 +448,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
 - **Yang dikerjakan:**
   - `FarmerStoreScreen` ([S11](ARCHITECTURE.md#s11-profil-toko-petani)): foto dan nama petani, deskripsi toko, jarak, lokasi pengambilan (patokan, jam operasional, `MapPreview`), tombol Hubungi via WhatsApp dengan pesan awal S11 (pembuat tautan dari core, dibuka dengan `url_launcher`), grid `ProductCard` berisi produk aktif petani termasuk yang berstok 0 berlabel "Habis", ketuk produk ke S10, tarik untuk memuat ulang.
   - `FarmerStoreProvider` dan model `FarmerStore`; `CatalogRepository` membaca profil toko beserta produknya.
-  - Kondisi memuat, kosong "Petani ini belum punya produk", dan gagal koneksi; widget test dengan fake.
+  - Kondisi memuat (`SkeletonGrid`), kosong "Petani ini belum punya produk", dan gagal koneksi; widget test dengan fake.
 - **Langkah uji di HP:**
   1. B1 membuka S10, lalu kartu petani → S11 P1 menampilkan deskripsi, jarak, patokan, jam operasional, dan peta kecil dengan pin.
   2. Produk seed berstok 0 berlabel "Habis"; dibuka di S10 → tombol Tambah ke Keranjang nonaktif.
@@ -531,7 +532,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
   - `OrderListScreen` ([S15](ARCHITECTURE.md#s15-daftar-pesanan)) untuk kedua peran: tab Aktif dan Riwayat; kartu berisi kode, nama pihak lain, jumlah item, total, `StatusBadge`, dan waktu dibuat; urut dari terbaru; 20 pesanan sekali muat; tarik untuk memuat ulang; dimuat ulang setiap kali screen dibuka; ketuk kartu ke S16.
   - `OrderListProvider`; `OrderRepository` membaca daftar pesanan sesuai peran.
   - Rute S16 (masih placeholder) didaftarkan di `orders_routes.dart`.
-  - Kondisi memuat, kosong ("Belum ada pesanan aktif" atau "Belum ada riwayat pesanan", dengan Mulai belanja untuk pembeli), dan gagal koneksi; widget test dengan fake.
+  - Kondisi memuat (`SkeletonList`), kosong ("Belum ada pesanan aktif" atau "Belum ada riwayat pesanan", dengan Mulai belanja untuk pembeli), dan gagal koneksi; widget test dengan fake.
 - **Langkah uji di HP:**
   1. B1 membuka tab Pesanan → pesanan dari T21 ada di tab Aktif dengan badge Menunggu dan nama petani.
   2. P1 membuka tab Pesanan → pesanan masuk dengan kode dan nama B1.
@@ -553,7 +554,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
   - `OrderDetailScreen` ([S16](ARCHITECTURE.md#s16-detail-pesanan)): kode pesanan berukuran besar, `StatusBadge` dan linimasa, pihak lain dengan tombol Hubungi via WhatsApp (pesan awal S16), lokasi pengambilan dengan `MapPreview` dan jarak, item, total dengan "Bayar tunai RpX saat mengambil", catatan, alasan, dan batas ambil saat Siap diambil (PS-07); tarik untuk memuat ulang.
   - Aksi per peran dan status sesuai tabel S16 lewat RPC `update_order_status`, didahului `ConfirmDialog`; Tolak dan Batalkan meminta alasan PS-05 ("Lainnya" 5–200 karakter). Jika status sudah berubah, tampil "Status pesanan sudah berubah" dan data dimuat ulang.
   - `OrderDetailProvider`; `OrderRepository` membaca detail dan mengubah status.
-  - Unit test tombol aksi per peran dan status ([7.2](ARCHITECTURE.md#72-unit-test)); widget test kondisi dan validasi alasan.
+  - Unit test tombol aksi per peran dan status ([7.2](ARCHITECTURE.md#72-unit-test)); widget test kondisi memuat (`SkeletonDetail`) dan gagal koneksi, serta validasi alasan.
 - **Langkah uji di HP** (skenario 9–11 [test-plan](test-plan.md)):
   1. B1 membatalkan pesanan P2 yang masih Menunggu dengan alasan → status Dibatalkan dan stok P2 kembali.
   2. P1 menerima pesanan B1 lalu menandai siap diambil; B1 menarik layar di S16 → Siap diambil dan "Ambil paling lambat …" tampil.

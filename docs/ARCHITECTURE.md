@@ -158,7 +158,7 @@ Pilihan alasan (PS-05):
 
 Ketentuan yang berlaku untuk semua screen:
 
-- **Memuat:** indikator atau skeleton. Tombol aksi dikunci selama proses berjalan agar tidak terkirim dua kali.
+- **Memuat:** daftar dan grid (S05, S09, S11, S15) serta halaman detail (S03, S07, S10, S16) memakai skeleton (bagian 3.6); tombol aksi memakai indikator putar kecil di dalam tombol; peta (S08, S12) memakai indikator biasa. Tombol aksi dikunci selama proses berjalan agar tidak terkirim dua kali.
 - **Kosong:** pesan yang menjelaskan keadaan, dan tombol aksi bila ada langkah berikutnya.
 - **Gagal koneksi:** pesan "Tidak ada koneksi internet" atau "Gagal memuat data" dengan tombol **Coba lagi**.
 - **Validasi form:** pesan kesalahan dalam Bahasa Indonesia di bawah field yang bermasalah. Isian tidak hilang ketika penyimpanan gagal.
@@ -409,6 +409,7 @@ flutter:
 ### 3.6 Komponen bersama, format, dan tata letak
 
 - Komponen bersama di `lib/core/widgets/`: kartu produk, badge status pesanan, tampilan memuat, tampilan kosong, tampilan gagal dengan tombol Coba lagi, dialog konfirmasi, teks harga, dan teks jarak.
+- Komponen skeleton untuk kondisi memuat (bagian 2), juga di `lib/core/widgets/`: `SkeletonBox` (kotak abu-abu dari `colorScheme` dengan animasi denyut pelan, tanpa paket tambahan), `SkeletonList` (daftar, S05 dan S15), `SkeletonGrid` (grid, S09 dan S11), dan `SkeletonDetail` (halaman detail, S03, S07, S10, dan S16).
 - Seluruh teks memakai Bahasa Indonesia. Format harga "Rp12.000", format waktu "12 Des 2026, 08.15" (locale `id_ID`).
 - Semua screen mendukung potret dan lanskap tanpa RenderFlex overflow, diuji pada layar 360×640 dp di kedua orientasi, termasuk saat keyboard terbuka. Form dibungkus area yang dapat di-scroll, grid menyesuaikan lebar layar (2 kolom di potret, 3–4 di lanskap), dan teks panjang dipotong dengan elipsis.
 
@@ -443,7 +444,7 @@ Setiap folder fitur berisi `screens/`, `providers/`, `repositories/`, dan `model
 
 ### 4.2 Paket yang direncanakan
 
-`provider`, `supabase_flutter`, `go_router`, `flutter_map`, `latlong2`, `geolocator`, `image_picker`, `shared_preferences`, `url_launcher`, `intl`.
+`provider`, `supabase_flutter`, `go_router`, `flutter_map`, `latlong2`, `geolocator`, `image_picker`, `shared_preferences`, `url_launcher`, `intl`, `uuid` (untuk membuat ID produk sebelum mengunggah foto).
 
 Karena keranjang hanya disegarkan saat S13/S14 dibuka dan saat layar ditarik (KR-04), tidak ada paket pendeteksi koneksi. Keadaan offline dikenali dari permintaan ke server yang gagal (KR-06). Font disimpan sebagai aset (bagian 3.3), bukan diunduh lewat paket.
 
@@ -652,7 +653,7 @@ Isi `lib/core/` secara rinci:
 - `router/`: `AppRoutes` (konstanta path semua screen), `AppRouter` (go_router dengan pengalihan sesi dan peran), dan shell bottom navigation per peran.
 - `services/`: `LocationService` untuk izin dan posisi GPS (LK-03, LK-06).
 - `utils/`: validator form, format Rupiah, format jarak (LK-05), rumus Haversine, format waktu, dan pembuat tautan WhatsApp (PS-11).
-- `widgets/`: komponen di 3.6 (`ProductCard`, `StatusBadge`, `LoadingView`, `EmptyView`, `ErrorView`, `ConfirmDialog`, `PriceText`, `DistanceText`), ditambah `OsmTileLayer` (ubin OpenStreetMap dan atribusinya, dengan `userAgentPackageName` sama dengan applicationId di bagian 8) dan `MapPreview` (peta kecil dengan pin untuk S11 dan S16).
+- `widgets/`: komponen di 3.6 (`ProductCard`, `StatusBadge`, `LoadingView`, `EmptyView`, `ErrorView`, `ConfirmDialog`, `PriceText`, `DistanceText`, `SkeletonBox`, `SkeletonList`, `SkeletonGrid`, `SkeletonDetail`), ditambah `OsmTileLayer` (ubin OpenStreetMap dan atribusinya, dengan `userAgentPackageName` sama dengan applicationId di bagian 8) dan `MapPreview` (peta kecil dengan pin untuk S11 dan S16).
 - `data/`: tambahan pada struktur 4.1. Berisi enum bersama `UserRole`, `ProductUnit`, dan `OrderStatus` (beserta label Bahasa Indonesia), model `Category`, dan `CategoryRepository`, karena dipakai lebih dari satu modul.
 
 ### 5.2 Titik sambung modul
@@ -777,7 +778,7 @@ Langkah rilis (ketua):
 
 1. Semua Pull Request task sudah di-merge ke `main`. Di `main`, `flutter analyze` dan `flutter test` bersih, `rls_test.sql` lulus, dan seluruh skenario test-plan lulus.
 2. Pastikan versi di `pubspec.yaml` dan konstanta versi di `lib/core/config/` sama-sama `1.0.0`.
-3. Pastikan tidak ada kunci di repository: `git grep -nE "eyJ|sb_publishable_|sb_secret_"` tidak menemukan apa pun.
+3. Pastikan tidak ada kunci di repository: `git grep -nE "eyJ|sb_publishable_|sb_secret_" -- . ':!docs'` tidak menemukan apa pun.
 4. Build APK:
 
    ```powershell

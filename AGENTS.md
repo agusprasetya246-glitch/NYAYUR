@@ -52,6 +52,15 @@ Pemilik task di [docs/TASKS.md](docs/TASKS.md) menentukan modul yang boleh diuba
 - Test memakai fake repository, bukan Supabase sungguhan, dan tidak membutuhkan internet.
 - Tata letak potret dan lanskap tanpa RenderFlex overflow di layar 360×640 dp, termasuk saat keyboard terbuka.
 
+## Prinsip Kesederhanaan Kode
+
+- Tulis kode paling sederhana yang memenuhi task dan spesifikasi; jangan menambah fitur, opsi, atau abstraksi yang tidak diminta.
+- Tidak ada lapisan selain Screen → Provider → Repository; tidak ada base class, interface, atau helper generik yang hanya dipakai sekali.
+- Pakai widget bawaan Flutter dan komponen di `lib/core/` sebelum membuat yang baru; jangan menduplikasi validator atau format yang sudah ada di `lib/core/utils/`.
+- Fungsi pendek dengan nama jelas; tidak ada kode mati, parameter tak terpakai, atau komentar yang hanya mengulang kode.
+- Kesederhanaan tidak boleh mengurangi kebutuhan wajib: kondisi memuat/kosong/gagal, validasi, aturan bisnis, dan test tetap dikerjakan.
+- Jika skill `ponytail` tersedia, gunakan saat menulis kode dan jalankan `ponytail-review` sebelum membuka Pull Request.
+
 ## Desain
 
 - Semua warna dan gaya teks diambil dari `Theme.of(context)` (`colorScheme`, `textTheme`) dan dari komponen bersama di `lib/core/widgets/`.
