@@ -665,7 +665,7 @@ grant execute on function public.place_orders(jsonb, jsonb) to authenticated;
 
   Aplikasi dijalankan dengan `flutter run --dart-define-from-file=..\nyayur.env` (di macOS/Linux: `../nyayur.env`). Nilainya dibaca di `lib/core/config/` dengan `String.fromEnvironment('SUPABASE_URL')` dan `String.fromEnvironment('SUPABASE_ANON_KEY')`. `SUPABASE_ANON_KEY` berisi kunci publik untuk klien, bukan service_role key. Repository hanya berisi `env.example` dengan nama kunci tanpa nilai. Pastikan versi Flutter tim mendukung file `.env` pada `--dart-define-from-file`, karena versi lama hanya menerima JSON.
 - **Migrasi SQL** (enum, tabel, fungsi, trigger, RLS, GRANT, Storage, dan seed kategori) disimpan di `supabase/migrations/`. Tidak ada akun atau password di dalamnya.
-- **Android:** izin `INTERNET`, `ACCESS_FINE_LOCATION`, dan `CAMERA`, serta deklarasi `<queries>` untuk membuka tautan `https` lewat `url_launcher`.
+- **Android:** izin `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (Android 12 ke atas mengabaikan permintaan lokasi presisi tanpa izin ini), dan `CAMERA`, serta deklarasi `<queries>` untuk membuka tautan `https` lewat `url_launcher`.
 - **Data demo** diisi manual lewat aplikasi menjelang demo, sekaligus sebagai pengujian. Lewat SQL hanya seed kategori (bagian dari migrasi) dan data uji pengembangan di bawah.
 
 #### Data uji pengembangan (`supabase/seed_dev.sql`)
@@ -712,7 +712,10 @@ Isi `lib/core/` secara rinci:
 - `router/`: `AppRoutes` (konstanta path semua screen), `AppRouter` (go_router dengan pengalihan sesi dan peran), dan shell bottom navigation per peran.
 - `services/`: `LocationService` untuk izin dan posisi GPS (LK-03, LK-06).
 - `utils/`: validator form, format Rupiah, format jarak (LK-05), rumus Haversine, format waktu, dan pembuat tautan WhatsApp (PS-11).
-- `widgets/`: komponen di 3.6 (`ProductCard`, `StatusBadge`, `LoadingView`, `EmptyView`, `ErrorView`, `ConfirmDialog`, `PriceText`, `DistanceText`, `SkeletonBox`, `SkeletonList`, `SkeletonGrid`, `SkeletonDetail`), ditambah `OsmTileLayer` (ubin OpenStreetMap dan atribusinya, dengan `userAgentPackageName` sama dengan applicationId di bagian 8) dan `MapPreview` (peta kecil dengan pin untuk S11 dan S16).
+- `widgets/`: komponen di 3.6 (`ProductCard`, `StatusBadge`, `LoadingView`, `EmptyView`, `ErrorView`, `ConfirmDialog`, `PriceText`, `DistanceText`, `SkeletonBox`, `SkeletonList`, `SkeletonGrid`, `SkeletonDetail`), ditambah `OsmTileLayer` (ubin OpenStreetMap dan atribusinya, dengan `userAgentPackageName` sama dengan applicationId di bagian 8) dan `MapPreview` (peta kecil dengan pin untuk S11 dan S16). Cara memakainya:
+  - Provider menyimpan error yang ditangkap, lalu screen memberikannya ke `ErrorView(error: ..., onRetry: ...)`. Pesan "Tidak ada koneksi internet" atau "Gagal memuat data" dipilih otomatis dari jenis error.
+  - Grid S09 dan S11 memakai aturan kolom yang sama dengan `SkeletonGrid`: lebar di bawah 600 → 2 kolom, di bawah 840 → 3 kolom, selebihnya 4 kolom, agar grid tidak melompat saat data selesai dimuat.
+  - S08 dan S12 mengisi `errorTileCallback` di `OsmTileLayer` untuk menampilkan "Peta gagal dimuat". Tombol Coba lagi memuat ulang ubin dengan mengganti `key` `OsmTileLayer`.
 - `data/`: tambahan pada struktur 4.1. Berisi enum bersama `UserRole`, `ProductUnit`, dan `OrderStatus` (beserta label Bahasa Indonesia), model `Category`, dan `CategoryRepository`, karena dipakai lebih dari satu modul.
 
 ### 5.2 Titik sambung modul
@@ -799,6 +802,7 @@ Modul boleh meng-import kelas dari modul lain tanpa mengeditnya. Ketergantungan 
 - Setiap form diuji untuk pesan validasi Bahasa Indonesia di bawah field.
 - Provider menerima repository lewat konstruktor, sehingga test dapat memberikan fake. Fake ditulis di `test/features/<modul>/fakes/`, misalnya `FakeCatalogRepository implements CatalogRepository`, dengan data tetap serta pilihan untuk melempar error atau menunda respons.
 - Test tidak memanggil Supabase, GPS, maupun internet. `CartRepository` sendiri boleh diuji dengan `SharedPreferences.setMockInitialValues`.
+- Widget test untuk screen yang menampilkan skeleton atau indikator putar memakai `pump()` atau `pump(Duration)`, bukan `pumpAndSettle()`, karena animasinya tidak berhenti sehingga `pumpAndSettle()` gagal karena batas waktu.
 
 ### 7.4 Uji RLS dan fungsi pesanan (`supabase/tests/rls_test.sql`)
 

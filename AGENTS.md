@@ -51,6 +51,7 @@ Pemilik task di [docs/TASKS.md](docs/TASKS.md) menentukan modul yang boleh diuba
 - Teks UI dalam Bahasa Indonesia; nama kode (kelas, variabel, fungsi, file) dalam Bahasa Inggris.
 - Ikuti aturan bisnis berkode (AK, LK, PR, KR, PS) di ARCHITECTURE. Jangan menebak aturan yang tidak tertulis; tanyakan.
 - Test memakai fake repository, bukan Supabase sungguhan, dan tidak membutuhkan internet.
+- Widget test untuk screen yang menampilkan skeleton atau indikator putar memakai `pump()` atau `pump(Duration)`, bukan `pumpAndSettle()`, karena animasinya tidak berhenti.
 - Tata letak potret dan lanskap tanpa RenderFlex overflow di layar 360×640 dp, termasuk saat keyboard terbuka.
 
 ## Prinsip Kesederhanaan Kode
