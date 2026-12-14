@@ -531,6 +531,8 @@ Lokasi pengambilan tidak disalin ke pesanan. Detail Pesanan selalu menampilkan l
 | `quantity` | integer | Lebih dari 0 |
 | `subtotal` | integer | |
 
+Relasi ke `auth.users`, `profiles`, `products`, dan `orders` memakai `ON DELETE CASCADE` agar akun uji dapat dihapus lewat dashboard (AK-07), sehingga menghapus akun ikut menghapus produk dan pesanannya, termasuk dari riwayat pihak lain, dan akun yang datanya dipakai untuk uji atau demo tidak boleh dihapus.
+
 ### 4.4 Fungsi dan trigger database
 
 | Nama | Jenis | Tugas |
@@ -544,6 +546,63 @@ Lokasi pengambilan tidak disalin ke pesanan. Detail Pesanan selalu menampilkan l
 
 - Jarak di fungsi database dihitung dengan rumus Haversine di SQL, tanpa PostGIS. Jarak ke satu petani saja (S10, S11, S13, S14, S16) boleh dihitung di aplikasi dengan rumus yang sama.
 - Fungsi yang berjalan sebagai `SECURITY DEFINER` wajib memeriksa `auth.uid()` sendiri dan menetapkan `search_path`.
+
+#### 4.4.1 Kontrak fungsi
+
+Kontrak ini dipakai T06, T16, T19, T21, dan T23. RPC dipanggil dengan `supabase.rpc('<nama>', params: {...})` memakai nama parameter persis seperti di bawah. Pesan dari `raise exception` sampai ke aplikasi sebagai `PostgrestException.message`.
+
+**Metadata pendaftaran (`handle_new_user`).** `signUp` mengirim `data: {'role': 'farmer' atau 'buyer', 'full_name': <nama>, 'phone': <nomor 08…>}`. Nilai yang tidak lolos CHECK `profiles` (nama 3–50 karakter, nomor HP diawali 08 dengan 10–13 digit) membuat pendaftaran gagal.
+
+**`get_catalog(lat, lng, search, category_id, limit, offset)`**
+
+- Keenam parameter selalu dikirim. `lat`, `lng`, `search`, dan `category_id` boleh `null`; `limit` 20 dan `offset` kelipatan 20 untuk memuat bertahap.
+- `search` dicocokkan dengan nama produk yang mengandung teks tersebut, tanpa membedakan huruf besar dan kecil.
+- Kolom hasil: `id`, `farmer_id`, `farmer_name`, `farmer_avatar_path`, `farmer_lat`, `farmer_lng`, `name`, `price`, `unit`, `unit_note`, `stock`, `photo_paths`, `created_at`, `distance_km`.
+- `distance_km` adalah jarak dalam km, `null` jika `lat` atau `lng` kosong. Urutan: jarak terdekat, atau produk terbaru jika tanpa GPS.
+
+**`get_farmer_map(lat, lng)`**
+
+- `lat` dan `lng` boleh `null`.
+- Kolom hasil: `farmer_id`, `farmer_name`, `farmer_avatar_path`, `farmer_lat`, `farmer_lng`, `product_count` (jumlah produk tersedia), `distance_km` (km, `null` tanpa GPS).
+
+**`place_orders(items, notes)`**
+
+Masukan:
+
+```json
+{
+  "items": [{ "product_id": "<uuid>", "quantity": 2, "price": 3000 }],
+  "notes": { "<farmer_id>": "Saya ambil sore" }
+}
+```
+
+`price` adalah harga yang dilihat pembeli di keranjang. Setiap `product_id` hanya boleh muncul sekali. Petani tanpa catatan tidak perlu dicantumkan di `notes`; catatan lebih dari 200 karakter ditolak database.
+
+Hasil jika berhasil, satu pesanan per petani:
+
+```json
+{ "orders": [{ "id": "<uuid>", "code": "NYR-7K3Q2M", "farmer_id": "<uuid>", "total": 6000 }] }
+```
+
+Hasil jika ada perubahan (PS-02). Tidak ada pesanan yang dibuat, dan hanya item yang berubah yang dicantumkan dengan nilai terbaru di server:
+
+```json
+{ "changes": [{ "product_id": "<uuid>", "name": "Bayam Hijau", "price": 4000, "stock": 1, "available": true }] }
+```
+
+`available` bernilai `false` jika produk dinonaktifkan, diarsipkan, atau tidak ditemukan; untuk produk yang tidak ditemukan, `name`, `price`, dan `stock` bernilai `null`. Pesan error: "Hanya pembeli yang dapat membuat pesanan" dan "Produk yang sama dikirim lebih dari sekali".
+
+**`update_order_status(order_id, status, reason)`**
+
+- `status` berisi nilai database tujuan (`accepted`, `ready`, `completed`, `rejected`, atau `cancelled`). Fungsi tidak mengembalikan nilai; aplikasi memuat ulang detail pesanan.
+- `reason` wajib untuk `rejected` dan `cancelled`: teks pilihan PS-05 apa adanya, atau teks yang diketik untuk "Lainnya" (5–200 karakter). Untuk status lain `reason` diabaikan dan boleh `null`.
+- Pihak yang menjalankan ditentukan dari posisi pengguna pada pesanan itu (pembeli atau petani), lalu dicocokkan dengan tabel transisi PS-04.
+
+| Pesan error | Penyebab |
+| --- | --- |
+| Pesanan tidak ditemukan | Pesanan tidak ada, atau pengguna bukan pembeli maupun petani pesanan itu |
+| Status pesanan sudah berubah | Transisi tidak ada di tabel PS-04 untuk pihak tersebut, termasuk karena status sudah diubah pihak lain |
+| Alasan wajib diisi | `rejected` atau `cancelled` tanpa alasan |
 
 ### 4.5 Row Level Security dan Storage
 
