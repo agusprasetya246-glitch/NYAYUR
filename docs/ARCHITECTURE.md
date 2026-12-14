@@ -444,7 +444,7 @@ Setiap folder fitur berisi `screens/`, `providers/`, `repositories/`, dan `model
 
 ### 4.2 Paket yang direncanakan
 
-`provider`, `supabase_flutter`, `go_router`, `flutter_map`, `latlong2`, `geolocator`, `image_picker`, `shared_preferences`, `url_launcher`, `intl`, `uuid` (untuk membuat ID produk sebelum mengunggah foto).
+`provider`, `supabase_flutter`, `go_router`, `flutter_map`, `latlong2`, `geolocator`, `image_picker`, `shared_preferences`, `url_launcher`, `intl`, `flutter_localizations` (dari SDK Flutter, agar teks bawaan Material berbahasa Indonesia), `uuid` (untuk membuat ID produk sebelum mengunggah foto).
 
 Karena keranjang hanya disegarkan saat S13/S14 dibuka dan saat layar ditarik (KR-04), tidak ada paket pendeteksi koneksi. Keadaan offline dikenali dari permintaan ke server yang gagal (KR-06). Font disimpan sebagai aset (bagian 3.3), bukan diunduh lewat paket.
 
@@ -788,7 +788,7 @@ Modul boleh meng-import kelas dari modul lain tanpa mengeditnya. Ketergantungan 
 
 ### 7.2 Unit test
 
-- **Validator** di `lib/core/utils/` untuk setiap aturan form di bagian 2: nama 3–50 karakter, nomor HP diawali 08 dengan 10–13 digit, email, password minimal 8 karakter, harga Rp100–Rp10.000.000, stok 0–9.999, patokan 5–200 karakter, jam operasional 3–100 karakter, catatan maksimal 200 karakter, dan alasan "Lainnya" 5–200 karakter. Setiap aturan diuji di batas bawah, batas atas, dan tepat di luar batas.
+- **Validator** di `lib/core/utils/` untuk setiap aturan form di bagian 2: nama 3–50 karakter, nomor HP diawali 08 dengan 10–13 digit, email, password minimal 8 karakter, harga Rp100–Rp10.000.000, stok 0–9.999, patokan 5–200 karakter, jam operasional 3–100 karakter, catatan maksimal 200 karakter, dan alasan "Lainnya" 5–200 karakter. Setiap aturan diuji di batas bawah, batas atas, dan tepat di luar batas. Panjang teks dihitung dengan `value.trim().runes.length` agar sama dengan `char_length` di CHECK database, dan repository selalu menyimpan nilai teks yang sudah di-trim; password tidak di-trim dan panjangnya dihitung apa adanya.
 - **Format:** Rupiah ("Rp12.000"); jarak sesuai LK-05 ("800 m", "3,2 km", "120 km"), termasuk nilai di sekitar 1 km dan 100 km; waktu ("12 Des 2026, 08.15"); nomor WhatsApp (08… menjadi 628…) beserta tautan `wa.me` dan pesan awalnya (PS-11); serta rumus Haversine.
 - **Model:** `fromJson` dan `toJson` setiap model, serta pemetaan nilai enum database ke label, misalnya `ready` menjadi "Siap diambil".
 - **Provider** dengan fake repository untuk logika tanpa tampilan, misalnya batas jumlah keranjang (KR-03), hasil penyegaran keranjang (KR-05), dan tombol aksi per peran dan status di S16.

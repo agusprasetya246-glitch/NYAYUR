@@ -47,6 +47,7 @@ Pemilik task di [docs/TASKS.md](docs/TASKS.md) menentukan modul yang boleh diuba
 - Nama kelas dan letak komponen mengikuti [ARCHITECTURE bagian 5](docs/ARCHITECTURE.md#5-komponen-per-modul).
 - Setiap screen data menangani tiga kondisi: memuat, kosong, dan gagal koneksi (dengan tombol **Coba lagi**), memakai komponen di `lib/core/widgets/`.
 - Setiap form divalidasi. Pesan validasi dalam Bahasa Indonesia dan tampil di bawah field, sesuai [spesifikasi screen](docs/ARCHITECTURE.md#2-spesifikasi-screen).
+- Validator menghitung panjang teks dengan `value.trim().runes.length` agar sama dengan `char_length` di CHECK database, dan repository selalu menyimpan nilai teks yang sudah di-trim; password tidak di-trim dan panjangnya dihitung apa adanya.
 - Teks UI dalam Bahasa Indonesia; nama kode (kelas, variabel, fungsi, file) dalam Bahasa Inggris.
 - Ikuti aturan bisnis berkode (AK, LK, PR, KR, PS) di ARCHITECTURE. Jangan menebak aturan yang tidak tertulis; tanyakan.
 - Test memakai fake repository, bukan Supabase sungguhan, dan tidak membutuhkan internet.
