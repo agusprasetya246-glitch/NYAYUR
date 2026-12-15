@@ -5,20 +5,28 @@ import 'package:nyayur/core/router/app_router.dart';
 import 'package:nyayur/core/router/app_routes.dart';
 import 'package:nyayur/features/account/models/profile.dart';
 import 'package:nyayur/features/account/providers/auth_provider.dart';
-import 'package:nyayur/features/account/screens/account_screen.dart';
 import 'package:nyayur/features/account/screens/login_screen.dart';
 import 'package:nyayur/features/account/screens/register_screen.dart';
 import 'package:nyayur/features/account/screens/splash_screen.dart';
-import 'package:nyayur/features/catalog/screens/catalog_home_screen.dart';
-import 'package:nyayur/features/catalog/screens/farmer_map_screen.dart';
-import 'package:nyayur/features/farmer_products/screens/my_products_screen.dart';
-import 'package:nyayur/features/farmer_products/screens/pickup_location_screen.dart';
-import 'package:nyayur/features/orders/screens/cart_screen.dart';
-import 'package:nyayur/features/orders/screens/order_list_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/account/fakes/fake_auth_repository.dart';
 import '../../features/account/fakes/fake_profile_repository.dart';
+
+/// Screen tab tiruan berisi path-nya, agar test tidak bergantung pada isi
+/// dan provider screen tab milik modul lain.
+final _tabStubs = {
+  for (final path in const [
+    AppRoutes.catalog,
+    AppRoutes.farmerMap,
+    AppRoutes.cart,
+    AppRoutes.orders,
+    AppRoutes.account,
+    AppRoutes.myProducts,
+    AppRoutes.pickupLocation,
+  ])
+    path: Text(path),
+};
 
 /// AuthProvider dengan sesi tersimpan dan [profile] sudah dimuat.
 Future<AuthProvider> signedIn(Profile profile) async {
@@ -40,7 +48,7 @@ Future<GoRouter> pumpRouter(
   addTearDown(tester.view.reset);
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(360, 640);
-  final router = AppRouter.create(auth);
+  final router = AppRouter.create(auth, tabScreens: _tabStubs);
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ChangeNotifierProvider.value(
@@ -53,14 +61,14 @@ Future<GoRouter> pumpRouter(
   return router;
 }
 
-/// Mengetuk setiap tab di [tabs] dan memeriksa screen yang terbuka, lalu
-/// memutar ke lanskap.
-Future<void> expectShell(WidgetTester tester, Map<String, Type> tabs) async {
+/// Mengetuk setiap tab di [tabs] (label → path) dan memeriksa screen tab yang
+/// terbuka, lalu memutar ke lanskap.
+Future<void> expectShell(WidgetTester tester, Map<String, String> tabs) async {
   expect(find.byType(NavigationDestination), findsNWidgets(tabs.length));
-  for (final MapEntry(key: label, value: screen) in tabs.entries) {
+  for (final MapEntry(key: label, value: path) in tabs.entries) {
     await tester.tap(find.widgetWithText(NavigationDestination, label));
     await tester.pumpAndSettle();
-    expect(find.byType(screen), findsOneWidget, reason: label);
+    expect(find.text(path), findsOneWidget, reason: label);
   }
 
   tester.view.physicalSize = const Size(640, 360);
@@ -71,21 +79,21 @@ void main() {
   testWidgets('shell pembeli menampilkan 5 tab', (tester) async {
     await pumpRouter(tester, await signedIn(buyerProfile));
     await expectShell(tester, {
-      'Beranda': CatalogHomeScreen,
-      'Peta': FarmerMapScreen,
-      'Keranjang': CartScreen,
-      'Pesanan': OrderListScreen,
-      'Akun': AccountScreen,
+      'Beranda': AppRoutes.catalog,
+      'Peta': AppRoutes.farmerMap,
+      'Keranjang': AppRoutes.cart,
+      'Pesanan': AppRoutes.orders,
+      'Akun': AppRoutes.account,
     });
   });
 
   testWidgets('shell petani menampilkan 4 tab', (tester) async {
     await pumpRouter(tester, await signedIn(farmerProfile));
     await expectShell(tester, {
-      'Produk Saya': MyProductsScreen,
-      'Pesanan': OrderListScreen,
-      'Lokasi': PickupLocationScreen,
-      'Akun': AccountScreen,
+      'Produk Saya': AppRoutes.myProducts,
+      'Pesanan': AppRoutes.orders,
+      'Lokasi': AppRoutes.pickupLocation,
+      'Akun': AppRoutes.account,
     });
   });
 
@@ -112,7 +120,7 @@ void main() {
 
       await auth.refreshProfile();
       await tester.pumpAndSettle();
-      expect(find.byType(CatalogHomeScreen), findsOneWidget);
+      expect(find.text(AppRoutes.catalog), findsOneWidget);
     });
 
     testWidgets('masuk dari S01 membuka S09; keluar kembali ke S01', (
@@ -126,7 +134,7 @@ void main() {
 
       await auth.signIn(email: 'b1@contoh.id', password: 'rahasia123');
       await tester.pumpAndSettle();
-      expect(find.byType(CatalogHomeScreen), findsOneWidget);
+      expect(find.text(AppRoutes.catalog), findsOneWidget);
 
       await auth.signOut();
       await tester.pumpAndSettle();
@@ -137,18 +145,18 @@ void main() {
       tester,
     ) async {
       await pumpRouter(tester, await signedIn(farmerProfile));
-      expect(find.byType(MyProductsScreen), findsOneWidget);
+      expect(find.text(AppRoutes.myProducts), findsOneWidget);
     });
 
     testWidgets('petani baru ke S08 tetapi tetap boleh membuka S05', (
       tester,
     ) async {
       final router = await pumpRouter(tester, await signedIn(newFarmerProfile));
-      expect(find.byType(PickupLocationScreen), findsOneWidget);
+      expect(find.text(AppRoutes.pickupLocation), findsOneWidget);
 
       router.go(AppRoutes.myProducts);
       await tester.pumpAndSettle();
-      expect(find.byType(MyProductsScreen), findsOneWidget);
+      expect(find.text(AppRoutes.myProducts), findsOneWidget);
     });
 
     testWidgets('screen milik peran lain dialihkan ke beranda sendiri', (
@@ -159,10 +167,10 @@ void main() {
         await signedIn(buyerProfile),
         AppRoutes.myProducts,
       );
-      expect(find.byType(CatalogHomeScreen), findsOneWidget);
+      expect(find.text(AppRoutes.catalog), findsOneWidget);
 
       await pumpRouter(tester, await signedIn(farmerProfile), AppRoutes.cart);
-      expect(find.byType(MyProductsScreen), findsOneWidget);
+      expect(find.text(AppRoutes.myProducts), findsOneWidget);
     });
 
     testWidgets('profil tidak ditemukan saat dibuka: kembali ke S01', (

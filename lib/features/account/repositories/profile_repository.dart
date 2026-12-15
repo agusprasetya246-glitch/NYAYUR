@@ -22,4 +22,8 @@ class ProfileRepository {
         .maybeSingle();
     return row == null ? null : Profile.fromJson(row);
   }
+
+  /// URL publik foto profil; bucket `avatars` bersifat publik.
+  String avatarUrl(String path) =>
+      _client.storage.from('avatars').getPublicUrl(path);
 }

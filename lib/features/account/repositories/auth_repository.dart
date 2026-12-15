@@ -12,6 +12,9 @@ class AuthRepository {
   /// masuk.
   String? get currentUserId => _auth.currentUser?.id;
 
+  /// Email tidak disimpan di `profiles`, jadi dibaca dari sesi Auth.
+  String? get currentUserEmail => _auth.currentUser?.email;
+
   Future<void> signIn({required String email, required String password}) =>
       _auth.signInWithPassword(email: email.trim(), password: password);
 

@@ -3,6 +3,7 @@ import 'package:provider/single_child_widget.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'providers/auth_provider.dart';
+import 'providers/profile_provider.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/profile_repository.dart';
 
@@ -16,6 +17,15 @@ final accountProviders = <SingleChildWidget>[
         AuthRepository(client.auth),
         ProfileRepository(client),
       )..refreshProfile();
+    },
+  ),
+  ChangeNotifierProvider(
+    create: (_) {
+      final client = Supabase.instance.client;
+      return ProfileProvider(
+        AuthRepository(client.auth),
+        ProfileRepository(client),
+      );
     },
   ),
 ];

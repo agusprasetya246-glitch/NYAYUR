@@ -6,10 +6,17 @@ import 'package:nyayur/features/account/repositories/auth_repository.dart';
 /// Supabase Auth tiruan. Masuk dan daftar melempar [error] jika diisi, dan
 /// menunggu [gate] jika diisi, sebelum sesi [signedInId] aktif.
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({this.currentUserId, this.signedInId = 'user-1'});
+  FakeAuthRepository({
+    this.currentUserId,
+    this.signedInId = 'user-1',
+    this.currentUserEmail,
+  });
 
   @override
   String? currentUserId;
+
+  @override
+  String? currentUserEmail;
 
   final String signedInId;
   Object? error;
