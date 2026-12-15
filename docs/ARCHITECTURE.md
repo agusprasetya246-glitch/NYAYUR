@@ -727,7 +727,12 @@ Agar anggota tidak perlu mengubah `lib/main.dart` atau `lib/core/`, setiap modul
 | `<modul>_providers.dart` | Daftar provider modul, misalnya `catalogProviders` | `MultiProvider` di `lib/main.dart` |
 | `<modul>_routes.dart` | Daftar `GoRoute` screen modul, memakai path dari `AppRoutes` | `AppRouter` di `lib/core/router/` |
 
-Task fondasi membuat kedua file tersebut dalam keadaan kosong untuk keempat modul, beserta konstanta path S01–S16, Splash, dan Tentang Aplikasi di `AppRoutes`. Setelah itu setiap anggota hanya mengisi file di modulnya sendiri. Provider `account` didaftarkan paling awal karena dipakai modul lain.
+Task fondasi membuat kedua file tersebut dalam keadaan kosong untuk keempat modul, kecuali `account_routes.dart` yang sudah berisi rute S01 sejak T05, beserta konstanta path S01–S16, Splash, dan Tentang Aplikasi di `AppRoutes`. Setelah itu setiap anggota hanya mengisi file di modulnya sendiri. Provider `account` didaftarkan paling awal karena dipakai modul lain.
+
+Aturan navigasi untuk semua modul:
+
+- **Screen tab** (S03, S05, S08, S09, S12, S13, S15) dipasang di `ShellRoute` biasa, sehingga dibangun ulang setiap kali tabnya dibuka. Screen tab memuat datanya dari `initState` dengan `Future.microtask(() => context.read<XProvider>().load())`, agar `notifyListeners` tidak terpanggil saat build. Dengan begitu S13 disegarkan setiap kali dibuka (KR-04) dan S15 dimuat ulang setiap kali dibuka kembali. State yang harus bertahan saat berpindah tab, misalnya kata pencarian dan filter S09, disimpan di provider, bukan di `State` screen. Pindah ke screen tab, misalnya tombol **Mulai belanja** ke S09, memakai `context.go`.
+- **Screen di atas shell** (S04, S06, S07, S10, S11, S14, S16, Tentang Aplikasi) didaftarkan di `<modul>_routes.dart` dan dibuka dengan `context.push`, sehingga bottom navigation tertutup. Screen pemanggil tetap terpasang di bawahnya, jadi saat kembali ia memuat ulang dengan `await context.push(...)` lalu memanggil fungsi muat ulang providernya.
 
 ### 5.3 Ketergantungan antarmodul
 
