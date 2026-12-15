@@ -65,6 +65,7 @@ Status menjadi `Selesai` setelah Pull Request di-merge oleh ketua.
 | [T24](#t24-splash-dan-tentang-aplikasi) | Splash dan Tentang Aplikasi | Agus Prasetya | 3 | T07 | Belum mulai |
 | [T25](#t25-readme) | README | Agus Prasetya | 3 | T06 | Belum mulai |
 | [T26](#t26-integrasi-uji-akhir-dan-rilis-v100) | Integrasi, uji akhir, dan rilis v1.0.0 | Agus Prasetya | 3 | T01–T25 | Belum mulai |
+| [T27](#t27-penyesuaian-flutter-3503) | Penyesuaian Flutter 3.50.3 | Agus Prasetya | 2 | T01 | Belum mulai |
 
 ## Urutan Pengerjaan
 
@@ -621,3 +622,27 @@ Dimulai setelah T01–T06 di-merge ke `main`, kecuali T10 dan T15 yang dapat dim
   1. Skenario 1–15 [test-plan](test-plan.md), masing-masing berstatus Lulus "Ya".
   2. APK rilis dipasang di HP, lalu alur utama dijalankan: masuk, katalog, checkout, dan proses pesanan.
 - **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T26: Integrasi dan rilis v1.0.0` dibuka dan di-merge; ditambah semua kasus `rls_test.sql` `LULUS`, seluruh skenario test-plan Lulus "Ya", dan GitHub Release `v1.0.0` berisi `nyayur-v1.0.0.apk` sudah terbit.
+
+---
+
+## Task Tambahan
+
+Task yang ditambahkan setelah daftar awal disusun.
+
+### T27 Penyesuaian Flutter 3.50.3
+
+- **Pemilik:** Agus Prasetya, NIM 2415051039 (ai-log: `docs/ai-log/2415051039.md`)
+- **Branch:** `t27-flutter-3-50`
+- **Bergantung pada:** T01
+- **Boleh diubah:** `android/settings.gradle.kts`, `android/gradle/wrapper/gradle-wrapper.properties`, `analysis_options.yaml`, `pubspec.lock` (hanya jika diubah `flutter pub get`), `docs/TASKS.md` (task ini)
+- **Story terkait:** – (fondasi semua story; [PRD bagian 8](PRD.md#8-kebutuhan-non-fungsional))
+- **Aturan bisnis terkait:** –
+- **Yang dikerjakan:**
+  - Seluruh tim memakai Flutter 3.50.3 (Dart 3.14.3). Pemeriksa versi Flutter 3.50.3 menggagalkan build jika Android Gradle Plugin di bawah 9.1.1, Kotlin di bawah 2.4.10, atau Gradle di bawah 9.3.1, sehingga ketiganya dinaikkan ke versi bawaan Flutter 3.50.3: Android Gradle Plugin 9.1.0 → 9.3.1, Kotlin Gradle Plugin 2.4.0 → 2.4.20, Gradle wrapper 9.3.1 → 9.5.0. `pubspec.yaml` tidak diubah karena `sdk: ^3.13.5` sudah mencakup Dart 3.14.3.
+  - Keputusan: aturan `deprecated_member_use` dimatikan di `analysis_options.yaml` (`analyzer: errors: deprecated_member_use: ignore`, dengan satu baris komentar alasan). Flutter 3.50.3 menandai `package:flutter/material.dart` (penggantinya `package:material_ui/material_ui.dart`) dan `GlobalMaterialLocalizations` sebagai deprecated, sehingga `flutter analyze` melaporkan 54 info. Import di semua file tidak diubah. Akibatnya, pemakaian API deprecated lain juga tidak lagi dilaporkan `flutter analyze`.
+  - Penyebutan versi Flutter di `docs/ARCHITECTURE.md`, `AGENTS.md`, dan `docs/TASKS.md` sudah diperiksa: tidak ada angka versi, jadi tidak ada yang diubah.
+- **Langkah uji di HP:**
+  1. Jalankan `flutter run --dart-define-from-file=..\nyayur.env` tanpa flag `--android-skip-build-dependency-validation`: build berhasil tanpa peringatan versi Gradle, Android Gradle Plugin, atau Kotlin, dan aplikasi terbuka di S01.
+  2. Masuk sebagai P1 → shell petani tampil; buka tab Akun → S03 menampilkan data P1.
+  3. Keluar, lalu masuk sebagai B1 → shell pembeli tampil.
+- **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T27: Penyesuaian Flutter 3.50.3` dibuka; ditambah `flutter build apk --debug` berhasil tanpa peringatan versi.
