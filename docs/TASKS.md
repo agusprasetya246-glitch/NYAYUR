@@ -40,20 +40,20 @@ Status menjadi `Selesai` setelah Pull Request di-merge oleh ketua.
 | ID | Judul | Pemilik | Fase | Bergantung pada | Status |
 | --- | --- | --- | --- | --- | --- |
 | [T01](#t01-proyek-flutter-dan-konfigurasi) | Proyek Flutter dan konfigurasi | Agus Prasetya | 1 | – | Selesai |
-| [T02](#t02-migrasi-database-dan-seed_dev) | Migrasi database dan seed_dev | Agus Prasetya | 1 | – | Belum mulai |
-| [T03](#t03-tema-data-bersama-dan-utilitas) | Tema, data bersama, dan utilitas | Agus Prasetya | 1 | T01 | Belum mulai |
+| [T02](#t02-migrasi-database-dan-seed_dev) | Migrasi database dan seed_dev | Agus Prasetya | 1 | – | Selesai |
+| [T03](#t03-tema-data-bersama-dan-utilitas) | Tema, data bersama, dan utilitas | Agus Prasetya | 1 | T01 | Selesai |
 | [T04](#t04-komponen-bersama-dan-locationservice) | Komponen bersama dan LocationService | Agus Prasetya | 1 | T03 | Belum mulai |
 | [T05](#t05-router-shell-dan-placeholder) | Router, shell, dan placeholder | Agus Prasetya | 1 | T03 | Belum mulai |
 | [T06](#t06-autentikasi-s01-login-dan-s02-register) | Autentikasi, S01 Login, dan S02 Register | Agus Prasetya | 1 | T02, T04, T05 | Belum mulai |
 | [T07](#t07-s03-akun-saya-dan-keluar) | S03 Akun Saya dan keluar | Agus Prasetya | 2 | T06 | Belum mulai |
 | [T08](#t08-s04-edit-profil) | S04 Edit Profil | Agus Prasetya | 2 | T07 | Belum mulai |
 | [T09](#t09-uji-rls-dan-fungsi-pesanan) | Uji RLS dan fungsi pesanan | Agus Prasetya | 2 | T06 | Belum mulai |
-| [T10](#t10-komponen-mappreview) | Komponen MapPreview | I Wayan Agus Wredhi Putra | 2 | T06 | Belum mulai |
+| [T10](#t10-komponen-mappreview) | Komponen MapPreview | I Wayan Agus Wredhi Putra | 2 | T04 | Belum mulai |
 | [T11](#t11-s08-lokasi-pengambilan) | S08 Lokasi Pengambilan | I Wayan Agus Wredhi Putra | 2 | T06 | Belum mulai |
 | [T12](#t12-s05-produk-saya) | S05 Produk Saya | I Wayan Agus Wredhi Putra | 2 | T06 | Belum mulai |
 | [T13](#t13-s06-form-tambahedit-produk) | S06 Form Tambah/Edit Produk | I Wayan Agus Wredhi Putra | 2 | T12 | Belum mulai |
 | [T14](#t14-s07-detail-produk-saya) | S07 Detail Produk Saya | I Wayan Agus Wredhi Putra | 2 | T13 | Belum mulai |
-| [T15](#t15-komponen-productcard) | Komponen ProductCard | Ni Putu Sapna Maharani | 2 | T06 | Belum mulai |
+| [T15](#t15-komponen-productcard) | Komponen ProductCard | Ni Putu Sapna Maharani | 2 | T04 | Belum mulai |
 | [T16](#t16-s09-beranda-katalog) | S09 Beranda Katalog | Ni Putu Sapna Maharani | 2 | T15 | Belum mulai |
 | [T17](#t17-s10-detail-produk) | S10 Detail Produk | Ni Putu Sapna Maharani | 2 | T16, T20 | Belum mulai |
 | [T18](#t18-s11-profil-toko-petani) | S11 Profil Toko Petani | Ni Putu Sapna Maharani | 2 | T17, T10 | Belum mulai |
@@ -70,7 +70,7 @@ Status menjadi `Selesai` setelah Pull Request di-merge oleh ketua.
 
 **Fase 1, fondasi (hanya Agus):** T01 → T02 → T03 → T04 → T05 → T06, berurutan. Setelah keenamnya di-merge ke `main`, semua anggota dapat menjalankan aplikasi dengan `..\nyayur.env`, masuk sebagai P1 atau P2, dan mendaftar sebagai pembeli.
 
-**Fase 2, modul paralel:** dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan jalurnya sendiri.
+**Fase 2, modul paralel:** dimulai setelah T01–T06 di-merge ke `main`, kecuali T10 dan T15 yang dapat dimulai setelah T04 di-merge karena hanya memakai komponen dari T04. Setiap anggota mengerjakan jalurnya sendiri.
 
 | Anggota | Urutan task | Kaitan dengan anggota lain |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Hanya dikerjakan oleh Agus Prasetya. Tujuannya agar aplikasi dapat dijalankan se
   - Membuat proyek dengan `flutter create --org id.ac.undiksha --project-name nyayur --platforms android .` sesuai [ARCHITECTURE 8](ARCHITECTURE.md#8-rilis): applicationId dan namespace `id.ac.undiksha.nyayur`, label aplikasi "Nyayur", `version: 1.0.0+1`.
   - Menambahkan **sekaligus** semua paket di [4.2](ARCHITECTURE.md#42-paket-yang-direncanakan): `provider`, `supabase_flutter`, `go_router`, `flutter_map`, `latlong2`, `geolocator`, `image_picker`, `shared_preferences`, `url_launcher`, `intl`. Setelah task ini, anggota lain tidak mengubah `pubspec.yaml`.
   - Font Plus Jakarta Sans Regular dan SemiBold beserta lisensi OFL di `assets/fonts/`, didaftarkan di `pubspec.yaml` ([3.3](ARCHITECTURE.md#33-font)). File font diunduh sendiri oleh ketua dari sumber resminya. Jika logo S01 dan Splash berupa gambar, file dan deklarasi asetnya dibuat di task ini juga.
-  - Izin Android `INTERNET`, `ACCESS_FINE_LOCATION`, dan `CAMERA`, serta deklarasi `<queries>` untuk membuka tautan `https` ([4.7](ARCHITECTURE.md#47-konfigurasi-dan-data)).
+  - Izin Android `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (ditambahkan di T04), dan `CAMERA`, serta deklarasi `<queries>` untuk membuka tautan `https` ([4.7](ARCHITECTURE.md#47-konfigurasi-dan-data)).
   - `env.example` berisi nama kunci `SUPABASE_URL` dan `SUPABASE_ANON_KEY` tanpa nilai.
   - `lib/core/config/`: `Env` (membaca nilai dengan `String.fromEnvironment`), inisialisasi Supabase, dan konstanta versi aplikasi `1.0.0`. `lib/main.dart` menginisialisasi Supabase sebelum `runApp` dan menampilkan pesan yang jelas jika nilai env kosong.
   - Test bawaan `test/widget_test.dart` diganti test di `test/core/` yang tidak membutuhkan Supabase atau internet.
@@ -218,7 +218,7 @@ Hanya dikerjakan oleh Agus Prasetya. Tujuannya agar aplikasi dapat dijalankan se
 
 ## Fase 2: Modul Paralel
 
-Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen modulnya ([ARCHITECTURE bagian 5](ARCHITECTURE.md#5-komponen-per-modul)) dan hanya mengubah folder modulnya, kecuali file core yang disebut eksplisit di T10 dan T15.
+Dimulai setelah T01–T06 di-merge ke `main`, kecuali T10 dan T15 yang dapat dimulai setelah T04. Setiap anggota mengerjakan screen modulnya ([ARCHITECTURE bagian 5](ARCHITECTURE.md#5-komponen-per-modul)) dan hanya mengubah folder modulnya, kecuali file core yang disebut eksplisit di T10 dan T15.
 
 ### T07 S03 Akun Saya dan keluar
 
@@ -281,7 +281,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
 
 - **Pemilik:** I Wayan Agus Wredhi Putra, NIM 2415051007 (ai-log: `docs/ai-log/2415051007.md`)
 - **Branch:** `t10-map-preview`
-- **Bergantung pada:** T06 (memakai `OsmTileLayer` dari T04)
+- **Bergantung pada:** T04 (hanya memakai `OsmTileLayer`)
 - **Boleh diubah:** file core `lib/core/widgets/map_preview.dart` dan `test/core/widgets/map_preview_test.dart`. File lain di `lib/core/` tidak diubah.
 - **Story terkait:** mendukung US-07 (peta kecil di S11) serta US-11 dan US-12 (peta kecil di S16)
 - **Aturan bisnis terkait:** LK-01; [3.6](ARCHITECTURE.md#36-komponen-bersama-format-dan-tata-letak)
@@ -311,7 +311,8 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
   3. Simpan dengan patokan 3 karakter → pesan di bawah field; isi patokan dan jam operasional dengan benar → tersimpan.
   4. Tutup aplikasi lalu buka lagi → langsung ke S05, tidak dialihkan ke S08.
   5. Daftarkan petani baru lain dan tolak izin lokasi → peta menampilkan seluruh Indonesia dan lokasi dipilih manual.
-  6. Lanskap dengan keyboard terbuka → tidak ada overflow.
+  6. Pilih izin "Perkiraan" di dialog Android, lalu tekan Lokasi saya → pin dapat digeser manual ke titik yang tepat sebelum Simpan.
+  7. Lanskap dengan keyboard terbuka → tidak ada overflow.
 - **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T11: Lokasi Pengambilan` dibuka.
 
 ### T12 S05 Produk Saya
@@ -382,7 +383,7 @@ Dimulai setelah T01–T06 di-merge ke `main`. Setiap anggota mengerjakan screen 
 
 - **Pemilik:** Ni Putu Sapna Maharani, NIM 2415051024 (ai-log: `docs/ai-log/2415051024.md`)
 - **Branch:** `t15-product-card`
-- **Bergantung pada:** T06 (memakai `PriceText` dan `DistanceText` dari T04)
+- **Bergantung pada:** T04 (hanya memakai `PriceText` dan `DistanceText`)
 - **Boleh diubah:** file core `lib/core/widgets/product_card.dart` dan `test/core/widgets/product_card_test.dart`. File lain di `lib/core/` tidak diubah.
 - **Story terkait:** US-06-AC1 (label jarak di kartu), US-07-AC1 (label "Habis")
 - **Aturan bisnis terkait:** LK-05, PR-02, PR-06; [3.6](ARCHITECTURE.md#36-komponen-bersama-format-dan-tata-letak)
