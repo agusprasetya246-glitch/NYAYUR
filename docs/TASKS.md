@@ -201,8 +201,9 @@ Hanya dikerjakan oleh Agus Prasetya. Tujuannya agar aplikasi dapat dijalankan se
 - **Yang dikerjakan:**
   - `AuthRepository` (masuk, daftar dengan metadata peran, nama, dan nomor HP untuk trigger `handle_new_user`, keluar, sesi aktif); `ProfileRepository` bagian baca, yaitu profil sendiri beserta `pickup_locations(landmark)` ([5.3](ARCHITECTURE.md#53-ketergantungan-antarmodul)); model `Profile`.
   - `AuthProvider`: status sesi, profil, peran, status lokasi pengambilan, masuk, daftar, keluar, dan `refreshProfile()` yang dipakai S08 di T11. Didaftarkan di `account_providers.dart`.
-  - `LoginScreen` ([S01](ARCHITECTURE.md#s01-login)) dan `RegisterScreen` ([S02](ARCHITECTURE.md#s02-register)) sesuai spesifikasi, termasuk pesan "Email atau password salah" dan "Email sudah terdaftar", tanpa tautan lupa password (AK-07). Rute S01 dan S02 didaftarkan di `account_routes.dart`.
+  - `LoginScreen` ([S01](ARCHITECTURE.md#s01-login)) dan `RegisterScreen` ([S02](ARCHITECTURE.md#s02-register)) sesuai spesifikasi, termasuk pesan "Email atau password salah" dan "Email sudah terdaftar", tanpa tautan lupa password (AK-07). Rute S01 sudah terdaftar di T05; daftarkan S02 dan Splash di `account_routes.dart`.
   - Pengalihan di `AppRouter`: sesi belum diketahui → Splash (masih placeholder); belum masuk → S01; pembeli → S09; petani → S05, atau S08 jika lokasi pengambilan belum diisi; screen milik peran lain tidak dapat dibuka.
+  - Hapus dua shortcut dari T05: percabangan `MultiProvider` untuk daftar provider kosong di `lib/main.dart` dan peran sementara pembeli di `NyayurApp` (`AppRouter.create(role: UserRole.buyer)`); peran untuk shell diambil dari `AuthProvider`.
   - Unit test `AuthProvider` dan widget test S01 dan S02 (validasi, memproses, gagal koneksi) dengan fake repository.
 - **Langkah uji di HP:**
   1. Di S01, masuk sebagai P1 dengan password salah → "Email atau password salah".
@@ -304,6 +305,7 @@ Dimulai setelah T01–T06 di-merge ke `main`, kecuali T10 dan T15 yang dapat dim
   - `PickupLocationRepository` (membaca dan menyimpan `pickup_locations` milik sendiri), model `PickupLocation`, dan `PickupLocationProvider` yang menerima repository dan `LocationService` lewat konstruktor; didaftarkan di `farmer_products_providers.dart`.
   - Setelah simpan, panggil `AuthProvider.refreshProfile()` ([5.3](ARCHITECTURE.md#53-ketergantungan-antarmodul)).
   - Kondisi memuat, "Peta gagal dimuat" dengan Coba lagi, dan gagal simpan; validasi; dialog "Buang perubahan?".
+  - S08 adalah tab, dan `ShellRoute` membangun ulang screen tab setiap kali dibuka ([5.2](ARCHITECTURE.md#52-titik-sambung-modul)). Karena itu isian patokan, jam operasional, dan posisi pin yang belum disimpan disimpan sebagai draf di `PickupLocationProvider` agar tidak hilang saat petani pindah tab.
   - Unit test provider serta widget test kondisi dan validasi dengan fake.
 - **Langkah uji di HP:**
   1. Daftar sebagai petani baru → diarahkan ke S08, peta berpusat di posisi GPS.
@@ -313,6 +315,7 @@ Dimulai setelah T01–T06 di-merge ke `main`, kecuali T10 dan T15 yang dapat dim
   5. Daftarkan petani baru lain dan tolak izin lokasi → peta menampilkan seluruh Indonesia dan lokasi dipilih manual.
   6. Pilih izin "Perkiraan" di dialog Android, lalu tekan Lokasi saya → pin dapat digeser manual ke titik yang tepat sebelum Simpan.
   7. Lanskap dengan keyboard terbuka → tidak ada overflow.
+  8. Isi form S08 tanpa menyimpan (patokan, jam operasional, dan posisi pin), pindah ke tab lain, lalu kembali → isian masih ada.
 - **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T11: Lokasi Pengambilan` dibuka.
 
 ### T12 S05 Produk Saya
