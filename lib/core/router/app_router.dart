@@ -71,13 +71,29 @@ const Map<String, UserRole> _roleOnly = {
   AppRoutes.pickupLocation: UserRole.farmer,
 };
 
+/// Screen tab per path, dipasang di dalam shell.
+const Map<String, Widget> _tabScreens = {
+  AppRoutes.catalog: CatalogHomeScreen(),
+  AppRoutes.farmerMap: FarmerMapScreen(),
+  AppRoutes.cart: CartScreen(),
+  AppRoutes.orders: OrderListScreen(),
+  AppRoutes.account: AccountScreen(),
+  AppRoutes.myProducts: MyProductsScreen(),
+  AppRoutes.pickupLocation: PickupLocationScreen(),
+};
+
 /// go_router aplikasi: rute non-tab dari `<modul>_routes.dart` tampil di atas
 /// shell, rute tab di dalam shell bottom navigation.
 class AppRouter {
   const AppRouter._();
 
   /// Pengalihan dan tab shell mengikuti sesi dan peran di [auth].
-  static GoRouter create(AuthProvider auth) {
+  /// [tabScreens] hanya diganti test router, agar tidak bergantung pada
+  /// provider modul lain.
+  static GoRouter create(
+    AuthProvider auth, {
+    Map<String, Widget> tabScreens = _tabScreens,
+  }) {
     return GoRouter(
       initialLocation: AppRoutes.login,
       refreshListenable: auth,
@@ -97,13 +113,8 @@ class AppRouter {
             child: child,
           ),
           routes: [
-            _tab(AppRoutes.catalog, const CatalogHomeScreen()),
-            _tab(AppRoutes.farmerMap, const FarmerMapScreen()),
-            _tab(AppRoutes.cart, const CartScreen()),
-            _tab(AppRoutes.orders, const OrderListScreen()),
-            _tab(AppRoutes.account, const AccountScreen()),
-            _tab(AppRoutes.myProducts, const MyProductsScreen()),
-            _tab(AppRoutes.pickupLocation, const PickupLocationScreen()),
+            for (final MapEntry(key: path, value: screen) in tabScreens.entries)
+              _tab(path, screen),
           ],
         ),
       ],
