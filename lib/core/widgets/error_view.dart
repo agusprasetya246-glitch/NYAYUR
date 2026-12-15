@@ -1,8 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../utils/network_error.dart';
 import 'empty_view.dart';
 
 /// Kondisi gagal koneksi dengan tombol Coba lagi (ARCHITECTURE 2).
@@ -15,15 +13,9 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, message) = switch (error) {
-      // Gagal jaringan: Database dan Storage melempar SocketException dari
-      // paket http, Auth membungkusnya tanpa status code.
-      SocketException() || AuthRetryableFetchException(statusCode: null) => (
-        Icons.wifi_off_rounded,
-        'Tidak ada koneksi internet',
-      ),
-      _ => (Icons.cloud_off_rounded, 'Gagal memuat data'),
-    };
+    final (icon, message) = isNetworkError(error)
+        ? (Icons.wifi_off_rounded, 'Tidak ada koneksi internet')
+        : (Icons.cloud_off_rounded, 'Gagal memuat data');
     return EmptyView(
       icon: icon,
       message: message,
