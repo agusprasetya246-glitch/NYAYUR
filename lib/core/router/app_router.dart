@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:nyayur/core/data/user_role.dart';
 import 'package:nyayur/features/account/account_routes.dart';
+import 'package:nyayur/features/account/providers/auth_provider.dart';
 import 'package:nyayur/features/account/screens/account_screen.dart';
 import 'package:nyayur/features/catalog/catalog_routes.dart';
 import 'package:nyayur/features/catalog/screens/catalog_home_screen.dart';
@@ -55,15 +56,32 @@ const Map<UserRole, List<_Tab>> _tabs = {
   ],
 };
 
+/// Screen khusus satu peran; peran lain dialihkan ke berandanya. Screen yang
+/// tidak tercantum (S03, S04, S15, S16, Tentang) dipakai kedua peran.
+const Map<String, UserRole> _roleOnly = {
+  AppRoutes.catalog: UserRole.buyer,
+  AppRoutes.productDetail: UserRole.buyer,
+  AppRoutes.farmerStore: UserRole.buyer,
+  AppRoutes.farmerMap: UserRole.buyer,
+  AppRoutes.cart: UserRole.buyer,
+  AppRoutes.checkout: UserRole.buyer,
+  AppRoutes.myProducts: UserRole.farmer,
+  AppRoutes.productForm: UserRole.farmer,
+  AppRoutes.myProductDetail: UserRole.farmer,
+  AppRoutes.pickupLocation: UserRole.farmer,
+};
+
 /// go_router aplikasi: rute non-tab dari `<modul>_routes.dart` tampil di atas
 /// shell, rute tab di dalam shell bottom navigation.
 class AppRouter {
   const AppRouter._();
 
-  /// [role] menentukan tab shell.
-  static GoRouter create({required UserRole role}) {
+  /// Pengalihan dan tab shell mengikuti sesi dan peran di [auth].
+  static GoRouter create(AuthProvider auth) {
     return GoRouter(
       initialLocation: AppRoutes.login,
+      refreshListenable: auth,
+      redirect: (_, state) => _redirect(auth, state.fullPath),
       routes: [
         ...accountRoutes,
         ...farmerProductsRoutes,
@@ -72,8 +90,9 @@ class AppRouter {
         // ShellRoute biasa: screen tab dibangun ulang setiap kali tabnya
         // dibuka, sehingga datanya dimuat lagi (KR-04, S15; ARCHITECTURE 5.2).
         ShellRoute(
+          // Redirect menjamin rute shell hanya terbuka setelah profil dimuat.
           builder: (_, state, child) => _AppShell(
-            tabs: _tabs[role]!,
+            tabs: _tabs[auth.role]!,
             location: state.uri.path,
             child: child,
           ),
@@ -89,6 +108,27 @@ class AppRouter {
         ),
       ],
     );
+  }
+
+  /// Aturan Navigasi (ARCHITECTURE 2). [path] adalah pola rute, misalnya
+  /// `/products/:id`, sehingga cocok dengan kunci [_roleOnly].
+  static String? _redirect(AuthProvider auth, String? path) {
+    final onAuthScreen = path == AppRoutes.login || path == AppRoutes.register;
+    if (!auth.isSignedIn) return onAuthScreen ? null : AppRoutes.login;
+
+    final role = auth.role;
+    if (role == null) return path == AppRoutes.splash ? null : AppRoutes.splash;
+
+    final home = switch (role) {
+      UserRole.buyer => AppRoutes.catalog,
+      UserRole.farmer =>
+        auth.hasPickupLocation
+            ? AppRoutes.myProducts
+            : AppRoutes.pickupLocation,
+    };
+    if (onAuthScreen || path == AppRoutes.splash) return home;
+    final owner = _roleOnly[path];
+    return owner == null || owner == role ? null : home;
   }
 
   static GoRoute _tab(String path, Widget screen) => GoRoute(
