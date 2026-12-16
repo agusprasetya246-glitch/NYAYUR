@@ -82,7 +82,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
-  void _openFarmerStore(String farmerId) {
+  Future<void> _openFarmerStore(String farmerId) async {
     final onOpenFarmerStore = widget.onOpenFarmerStore;
     if (onOpenFarmerStore != null) {
       onOpenFarmerStore(farmerId);
@@ -90,12 +90,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
     final router = GoRouter.maybeOf(context);
     if (router != null) {
-      router.push(AppRoutes.farmerStore.replaceFirst(':id', farmerId));
-      return;
+      await router.push(AppRoutes.farmerStore.replaceFirst(':id', farmerId));
+    } else {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => FarmerStoreScreen(farmerId: farmerId),
+        ),
+      );
     }
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const FarmerStoreScreen()));
+    if (!mounted || widget.productId.isEmpty) return;
+    await context.read<ProductDetailProvider>().load(widget.productId);
   }
 
   Future<void> _handleAddToCart(

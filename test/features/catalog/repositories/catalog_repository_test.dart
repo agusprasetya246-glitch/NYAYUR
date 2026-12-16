@@ -13,12 +13,14 @@ class _FakePostgrestFilterBuilder<T> extends Fake
     this.onEq,
     this.onIsFilter,
     this.onMaybeSingle,
+    this.onOrder,
   });
 
   final Future<T>? _future;
   final void Function(String column, Object value)? onEq;
   final void Function(String column, bool? value)? onIsFilter;
   final Future<PostgrestMap?> Function()? onMaybeSingle;
+  final Future<T> Function(String column, {required bool ascending})? onOrder;
 
   @override
   PostgrestFilterBuilder<T> eq(String column, Object value) {
@@ -35,6 +37,18 @@ class _FakePostgrestFilterBuilder<T> extends Fake
   @override
   PostgrestTransformBuilder<PostgrestMap?> maybeSingle() {
     return _FakePostgrestTransformBuilder<PostgrestMap?>(onMaybeSingle!());
+  }
+
+  @override
+  PostgrestTransformBuilder<T> order(
+    String column, {
+    bool ascending = false,
+    bool nullsFirst = false,
+    String? referencedTable,
+  }) {
+    return _FakePostgrestTransformBuilder<T>(
+      onOrder!(column, ascending: ascending),
+    );
   }
 
   @override
@@ -67,12 +81,18 @@ class _FakeSupabaseQueryBuilder extends Fake implements SupabaseQueryBuilder {
     required this.onEq,
     required this.onIsFilter,
     required this.onMaybeSingle,
+    this.onOrder,
   });
 
   final void Function(String columns) onSelect;
   final void Function(String column, Object value) onEq;
   final void Function(String column, bool? value) onIsFilter;
   final Future<PostgrestMap?> Function() onMaybeSingle;
+  final Future<PostgrestList> Function(
+    String column, {
+    required bool ascending,
+  })?
+  onOrder;
 
   @override
   PostgrestFilterBuilder<PostgrestList> select([String columns = '*']) {
@@ -81,12 +101,19 @@ class _FakeSupabaseQueryBuilder extends Fake implements SupabaseQueryBuilder {
       onEq: onEq,
       onIsFilter: onIsFilter,
       onMaybeSingle: onMaybeSingle,
+      onOrder: onOrder,
     );
   }
 }
 
 class _FakeSupabaseClient extends Fake implements SupabaseClient {
-  _FakeSupabaseClient({this.onRpc, this.onTableFrom, this.onDetailQuery});
+  _FakeSupabaseClient({
+    this.onRpc,
+    this.onTableFrom,
+    this.onDetailQuery,
+    this.onMaybeSingleByTable,
+    this.onOrderedListQuery,
+  });
 
   final Future<dynamic> Function(String fn, Map<String, dynamic>? params)?
   onRpc;
@@ -97,6 +124,22 @@ class _FakeSupabaseClient extends Fake implements SupabaseClient {
     required Map<String, bool?> isFilters,
   })?
   onDetailQuery;
+  final Future<PostgrestMap?> Function(
+    String table, {
+    required String? selectColumns,
+    required Map<String, Object> eqFilters,
+    required Map<String, bool?> isFilters,
+  })?
+  onMaybeSingleByTable;
+  final Future<PostgrestList> Function(
+    String table, {
+    required String? selectColumns,
+    required Map<String, Object> eqFilters,
+    required Map<String, bool?> isFilters,
+    required String orderColumn,
+    required bool ascending,
+  })?
+  onOrderedListQuery;
 
   @override
   final SupabaseStorageClient storage = SupabaseStorageClient(
@@ -125,10 +168,28 @@ class _FakeSupabaseClient extends Fake implements SupabaseClient {
       onSelect: (columns) => selectColumns = columns,
       onEq: (column, value) => eqFilters[column] = value,
       onIsFilter: (column, value) => isFilters[column] = value,
-      onMaybeSingle: () => onDetailQuery!(
+      onMaybeSingle: () {
+        if (onMaybeSingleByTable != null) {
+          return onMaybeSingleByTable!(
+            table,
+            selectColumns: selectColumns,
+            eqFilters: eqFilters,
+            isFilters: isFilters,
+          );
+        }
+        return onDetailQuery!(
+          selectColumns: selectColumns,
+          eqFilters: eqFilters,
+          isFilters: isFilters,
+        );
+      },
+      onOrder: (column, {required ascending}) => onOrderedListQuery!(
+        table,
         selectColumns: selectColumns,
         eqFilters: eqFilters,
         isFilters: isFilters,
+        orderColumn: column,
+        ascending: ascending,
       ),
     );
   }
@@ -411,4 +472,209 @@ void main() {
     expect(repository.avatarUrl(null), isNull);
     expect(repository.avatarUrl(''), isNull);
   });
+
+  test('fetchFarmerStore memuat profil, lokasi, dan produk aktif termasuk stok 0', () async {
+    const farmerId = '11111111-1111-4111-8111-111111111111';
+    final queriedTables = <String>[];
+    Map<String, Object>? profileEq;
+    Map<String, Object>? productsEq;
+    Map<String, bool?>? productsIs;
+    String? productsOrderColumn;
+    bool? productsAscending;
+
+    final client = _FakeSupabaseClient(
+      onTableFrom: queriedTables.add,
+      onMaybeSingleByTable:
+          (
+            table, {
+            required selectColumns,
+            required eqFilters,
+            required isFilters,
+          }) async {
+            expect(table, 'profiles');
+            profileEq = eqFilters;
+            return {
+              'id': farmerId,
+              'full_name': 'Made Sutama',
+              'phone': '081234567801',
+              'avatar_path': 'farmer-1/avatar.jpg',
+              'bio': 'Sayur segar setiap pagi.',
+              'pickup_locations': {
+                'lat': -8.112,
+                'lng': 115.088,
+                'landmark': 'Kebun sayur di samping balai banjar',
+                'opening_hours': 'Setiap hari 07.00–17.00',
+              },
+            };
+          },
+      onOrderedListQuery:
+          (
+            table, {
+            required selectColumns,
+            required eqFilters,
+            required isFilters,
+            required orderColumn,
+            required ascending,
+          }) async {
+            expect(table, 'products');
+            productsEq = eqFilters;
+            productsIs = isFilters;
+            productsOrderColumn = orderColumn;
+            productsAscending = ascending;
+            return [
+              {
+                'id': '5eed0000-0000-4000-8000-000000000001',
+                'farmer_id': farmerId,
+                'name': 'Bayam Hijau',
+                'description': 'Dipetik pagi hari.',
+                'price': 3000,
+                'unit': 'ikat',
+                'unit_note': '±250 g',
+                'stock': 25,
+                'photo_paths': ['seed/bayam.jpg'],
+                'created_at': '2026-12-13T01:30:00Z',
+              },
+              {
+                'id': '5eed0000-0000-4000-8000-000000000004',
+                'farmer_id': farmerId,
+                'name': 'Cabai Rawit',
+                'description': 'Pedas, cocok untuk sambal.',
+                'price': 8000,
+                'unit': 'pack',
+                'unit_note': '±100 g',
+                'stock': 0,
+                'photo_paths': ['seed/cabai-rawit.jpg'],
+                'created_at': '2026-12-13T01:00:00Z',
+              },
+            ];
+          },
+    );
+    final repository = CatalogRepository(client);
+
+    final store = await repository.fetchFarmerStore('  $farmerId  ');
+
+    expect(queriedTables, ['profiles', 'products']);
+    expect(profileEq, {'id': farmerId, 'role': 'farmer'});
+    // Menyaring hanya produk aktif dan belum diarsipkan, tanpa filter stok > 0.
+    expect(productsEq, {'farmer_id': farmerId, 'is_active': true});
+    expect(productsIs, {'archived_at': null});
+    expect(productsOrderColumn, 'created_at');
+    expect(productsAscending, isFalse);
+
+    expect(store, isNotNull);
+    expect(store!.id, farmerId);
+    expect(store.fullName, 'Made Sutama');
+    expect(store.phone, '081234567801');
+    expect(store.bio, 'Sayur segar setiap pagi.');
+    expect(store.landmark, 'Kebun sayur di samping balai banjar');
+    expect(store.openingHours, 'Setiap hari 07.00–17.00');
+    expect(store.products, hasLength(2));
+    expect(store.products.first.stock, 25);
+    expect(store.products.last.name, 'Cabai Rawit');
+    expect(store.products.last.stock, 0);
+  });
+
+  test('fetchFarmerStore mengembalikan null bila tidak ditemukan atau tanpa pickup location', () async {
+    final queriedForEmpty = <String>[];
+    final emptyIdRepo = CatalogRepository(
+      _FakeSupabaseClient(onTableFrom: queriedForEmpty.add),
+    );
+    expect(await emptyIdRepo.fetchFarmerStore('   '), isNull);
+    expect(queriedForEmpty, isEmpty);
+
+    final notFoundRepo = CatalogRepository(
+      _FakeSupabaseClient(
+        onMaybeSingleByTable: (
+          _, {
+          required selectColumns,
+          required eqFilters,
+          required isFilters,
+        }) async => null,
+      ),
+    );
+    expect(await notFoundRepo.fetchFarmerStore('missing-farmer'), isNull);
+
+    final queriedForNoPickup = <String>[];
+    final noPickupRepo = CatalogRepository(
+      _FakeSupabaseClient(
+        onTableFrom: queriedForNoPickup.add,
+        onMaybeSingleByTable:
+            (
+              _, {
+              required selectColumns,
+              required eqFilters,
+              required isFilters,
+            }) async => {
+              'id': 'farmer-no-pickup',
+              'full_name': 'Petani Baru',
+              'phone': '081234567899',
+              'avatar_path': null,
+              'bio': null,
+              'pickup_locations': null,
+            },
+      ),
+    );
+    expect(await noPickupRepo.fetchFarmerStore('farmer-no-pickup'), isNull);
+    // Tidak melanjutkan query ke tabel products bila pickup_locations belum diisi.
+    expect(queriedForNoPickup, ['profiles']);
+  });
+
+  test(
+    'fetchFarmerStore meneruskan SocketException dan PostgrestException',
+    () async {
+      final offlineRepo = CatalogRepository(
+        _FakeSupabaseClient(
+          onMaybeSingleByTable: (
+            _, {
+            required selectColumns,
+            required eqFilters,
+            required isFilters,
+          }) async => throw const SocketException('offline'),
+        ),
+      );
+      await expectLater(
+        offlineRepo.fetchFarmerStore('farmer-1'),
+        throwsA(isA<SocketException>()),
+      );
+
+      final productsErrorRepo = CatalogRepository(
+        _FakeSupabaseClient(
+          onMaybeSingleByTable:
+              (
+                _, {
+                required selectColumns,
+                required eqFilters,
+                required isFilters,
+              }) async => {
+                'id': 'farmer-1',
+                'full_name': 'Made Sutama',
+                'phone': '081234567801',
+                'avatar_path': null,
+                'bio': null,
+                'pickup_locations': {
+                  'lat': -8.112,
+                  'lng': 115.088,
+                  'landmark': 'Samping balai banjar',
+                  'opening_hours': 'Setiap hari 07.00–17.00',
+                },
+              },
+          onOrderedListQuery:
+              (
+                _, {
+                required selectColumns,
+                required eqFilters,
+                required isFilters,
+                required orderColumn,
+                required ascending,
+              }) async => throw const PostgrestException(
+                message: 'Gagal memuat produk',
+              ),
+        ),
+      );
+      await expectLater(
+        productsErrorRepo.fetchFarmerStore('farmer-1'),
+        throwsA(isA<PostgrestException>()),
+      );
+    },
+  );
 }

@@ -6,6 +6,7 @@ import 'package:nyayur/core/data/category_repository.dart';
 import 'package:nyayur/core/services/location_service.dart';
 
 import 'providers/catalog_provider.dart';
+import 'providers/farmer_store_provider.dart';
 import 'providers/product_detail_provider.dart';
 import 'repositories/catalog_repository.dart';
 
@@ -23,6 +24,12 @@ final catalogProviders = <SingleChildWidget>[
   ),
   ChangeNotifierProvider<ProductDetailProvider>(
     create: (_) => ProductDetailProvider(
+      catalogRepository: CatalogRepository(Supabase.instance.client),
+      locationService: const LocationService(),
+    ),
+  ),
+  ChangeNotifierProvider<FarmerStoreProvider>(
+    create: (_) => FarmerStoreProvider(
       catalogRepository: CatalogRepository(Supabase.instance.client),
       locationService: const LocationService(),
     ),
