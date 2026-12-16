@@ -15,6 +15,7 @@ final catalogRoutes = <GoRoute>[
   ),
   GoRoute(
     path: AppRoutes.farmerStore,
-    builder: (_, _) => const FarmerStoreScreen(),
+    builder: (_, state) =>
+        FarmerStoreScreen(farmerId: state.pathParameters['id'] ?? ''),
   ),
 ];

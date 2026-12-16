@@ -1,9 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:nyayur/features/catalog/models/catalog_product.dart';
+import 'package:nyayur/features/catalog/models/farmer_store.dart';
 
 /// Repository katalog untuk mengakses RPC `public.get_catalog`, detail produk,
-/// dan URL publik foto di Storage.
+/// profil toko petani, dan URL publik foto di Storage.
 class CatalogRepository {
   const CatalogRepository(this._client);
 
@@ -72,6 +73,48 @@ class CatalogRepository {
     if (profile == null || !hasPickupLocation) return null;
 
     return CatalogProduct.fromDetailJson(row);
+  }
+
+  /// Mengambil profil toko petani (S11) beserta lokasi pengambilan (LK-01) dan
+  /// seluruh produk aktif yang belum diarsipkan, termasuk produk berstok 0
+  /// untuk label "Habis" (PR-06). Mengembalikan `null` jika petani tidak
+  /// ditemukan atau belum mengisi lokasi pengambilan (LK-02).
+  Future<FarmerStore?> fetchFarmerStore(String farmerId) async {
+    final trimmedId = farmerId.trim();
+    if (trimmedId.isEmpty) return null;
+
+    final profileRow = await _client
+        .from('profiles')
+        .select(
+          'id, full_name, phone, avatar_path, bio, '
+          'pickup_locations(lat, lng, landmark, opening_hours)',
+        )
+        .eq('id', trimmedId)
+        .eq('role', 'farmer')
+        .maybeSingle();
+
+    if (profileRow == null) return null;
+
+    final rawPickup = profileRow['pickup_locations'];
+    final hasPickupLocation = switch (rawPickup) {
+      Map<String, dynamic>() => true,
+      List<dynamic>() => rawPickup.isNotEmpty,
+      _ => false,
+    };
+    if (!hasPickupLocation) return null;
+
+    final productRows = await _client
+        .from('products')
+        .select(
+          'id, farmer_id, name, description, price, unit, unit_note, stock, '
+          'photo_paths, created_at',
+        )
+        .eq('farmer_id', trimmedId)
+        .eq('is_active', true)
+        .isFilter('archived_at', null)
+        .order('created_at', ascending: false);
+
+    return FarmerStore.fromJson(profileRow, productRows: productRows);
   }
 
   /// URL publik foto produk pada bucket `product-photos`.
