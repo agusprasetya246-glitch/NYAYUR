@@ -3,7 +3,21 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:nyayur/core/data/order_status.dart';
 import 'package:nyayur/core/data/user_role.dart';
 
+import '../models/order.dart';
 import '../models/price_change.dart';
+
+/// Dilempar ketika server menolak transisi status karena status pesanan sudah
+/// berubah (PS-04, ARCHITECTURE 4.4.1).
+class OrderStatusChangedException implements Exception {
+  const OrderStatusChangedException([
+    this.message = 'Status pesanan sudah berubah',
+  ]);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
 
 /// Ringkasan satu pesanan yang berhasil dibuat RPC `place_orders` (PS-01, PS-03).
 typedef PlacedOrder = ({String id, String code, String farmerId, int total});
@@ -27,6 +41,20 @@ typedef OrderSummary = ({
   int total,
   OrderStatus status,
   DateTime createdAt,
+});
+
+/// Data lengkap untuk S16 Detail Pesanan beserta kontak pihak lain (AK-05)
+/// dan lokasi pengambilan terbaru petani (LK-01).
+typedef OrderDetail = ({
+  Order order,
+  String buyerName,
+  String buyerPhone,
+  String farmerName,
+  String farmerPhone,
+  double? pickupLat,
+  double? pickupLng,
+  String? pickupLandmark,
+  String? pickupOpeningHours,
 });
 
 /// Satu-satunya lapisan akses Supabase untuk pesanan (ARCHITECTURE 4.1, 4.4.1).
@@ -94,6 +122,50 @@ class OrderRepository {
         .toList();
   }
 
+  /// Membaca detail lengkap satu pesanan beserta item, kontak pihak lain
+  /// (AK-05), dan lokasi pengambilan terbaru petani (LK-01).
+  Future<OrderDetail> fetchOrderDetail(String orderId) async {
+    final row = await _client
+        .from('orders')
+        .select(
+          'id, code, buyer_id, farmer_id, status, note, total, reason, '
+          'cancelled_by, created_at, accepted_at, ready_at, completed_at, '
+          'cancelled_at, '
+          'buyer:profiles!buyer_id(full_name, phone), '
+          'farmer:profiles!farmer_id(full_name, phone, '
+          'pickup_locations(lat, lng, landmark, opening_hours)), '
+          'order_items(id, order_id, product_id, product_name, unit, price, '
+          'quantity, subtotal)',
+        )
+        .eq('id', orderId)
+        .single();
+
+    return parseOrderDetail(row);
+  }
+
+  /// Memanggil RPC `update_order_status(order_id, status, reason)` (PS-04, PS-05).
+  Future<void> updateOrderStatus({
+    required String orderId,
+    required OrderStatus newStatus,
+    String? reason,
+  }) async {
+    try {
+      await _client.rpc(
+        'update_order_status',
+        params: {
+          'order_id': orderId,
+          'status': newStatus.name,
+          'reason': reason?.trim(),
+        },
+      );
+    } on PostgrestException catch (error) {
+      if (error.message.contains('Status pesanan sudah berubah')) {
+        throw const OrderStatusChangedException();
+      }
+      rethrow;
+    }
+  }
+
   /// Mengubah baris JSON hasil query `orders` menjadi [OrderSummary].
   static OrderSummary parseOrderSummary(
     Map<String, dynamic> map,
@@ -115,6 +187,25 @@ class OrderRepository {
       total: map['total'] as int,
       status: OrderStatus.values.byName(map['status'] as String),
       createdAt: DateTime.parse(map['created_at'] as String),
+    );
+  }
+
+  /// Mengubah baris JSON hasil query detail menjadi [OrderDetail].
+  static OrderDetail parseOrderDetail(Map<String, dynamic> map) {
+    final buyer = map['buyer'] as Map<String, dynamic>?;
+    final farmer = map['farmer'] as Map<String, dynamic>?;
+    final pickup = farmer?['pickup_locations'] as Map<String, dynamic>?;
+
+    return (
+      order: Order.fromJson(map),
+      buyerName: buyer?['full_name'] as String? ?? '-',
+      buyerPhone: buyer?['phone'] as String? ?? '',
+      farmerName: farmer?['full_name'] as String? ?? '-',
+      farmerPhone: farmer?['phone'] as String? ?? '',
+      pickupLat: (pickup?['lat'] as num?)?.toDouble(),
+      pickupLng: (pickup?['lng'] as num?)?.toDouble(),
+      pickupLandmark: pickup?['landmark'] as String?,
+      pickupOpeningHours: pickup?['opening_hours'] as String?,
     );
   }
 
