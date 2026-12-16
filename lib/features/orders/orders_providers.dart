@@ -6,7 +6,9 @@ import 'package:nyayur/core/services/location_service.dart';
 import 'package:nyayur/features/account/providers/auth_provider.dart';
 
 import 'providers/cart_provider.dart';
+import 'providers/checkout_provider.dart';
 import 'repositories/cart_repository.dart';
+import 'repositories/order_repository.dart';
 
 /// Provider Modul 4, digabung di `MultiProvider` (`lib/main.dart`).
 final ordersProviders = <SingleChildWidget>[
@@ -25,5 +27,11 @@ final ordersProviders = <SingleChildWidget>[
       provider.syncAuth(auth.isSignedIn ? auth.profile?.id : null);
       return provider;
     },
+  ),
+  ChangeNotifierProvider<CheckoutProvider>(
+    create: (context) => CheckoutProvider(
+      OrderRepository(Supabase.instance.client),
+      context.read<CartProvider>(),
+    ),
   ),
 ];
