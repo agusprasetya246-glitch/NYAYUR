@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:nyayur/core/data/user_role.dart';
 import 'package:nyayur/features/account/models/profile.dart';
@@ -38,7 +39,7 @@ const newFarmerProfile = Profile(
 );
 
 /// Tabel `profiles` tiruan: menunggu [gate] jika diisi, lalu mengembalikan
-/// [profile] atau melempar [error].
+/// [profile] atau melempar [error]. Perubahan terakhir dicatat di [updated].
 class FakeProfileRepository implements ProfileRepository {
   FakeProfileRepository([this.profile]);
 
@@ -46,6 +47,8 @@ class FakeProfileRepository implements ProfileRepository {
   Object? error;
   Completer<void>? gate;
   var fetchCount = 0;
+  ({String id, String fullName, String phone, String bio, Uint8List? photo})?
+  updated;
 
   @override
   Future<Profile?> fetch(String id) async {
@@ -53,6 +56,35 @@ class FakeProfileRepository implements ProfileRepository {
     await gate?.future;
     if (error case final error?) throw error;
     return profile;
+  }
+
+  /// Seperti server: [fetch] berikutnya ikut mengembalikan data hasil update.
+  @override
+  Future<Profile> update(
+    String id, {
+    required String fullName,
+    required String phone,
+    required String bio,
+    Uint8List? photo,
+  }) async {
+    await gate?.future;
+    if (error case final error?) throw error;
+    updated = (
+      id: id,
+      fullName: fullName,
+      phone: phone,
+      bio: bio,
+      photo: photo,
+    );
+    return profile = Profile(
+      id: id,
+      role: profile!.role,
+      fullName: fullName,
+      phone: phone,
+      avatarPath: profile!.avatarPath,
+      bio: bio,
+      pickupLandmark: profile!.pickupLandmark,
+    );
   }
 
   @override
