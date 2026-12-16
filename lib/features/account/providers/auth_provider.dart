@@ -74,6 +74,10 @@ class AuthProvider extends ChangeNotifier {
   /// Memuat ulang profil sesi aktif: saat aplikasi dibuka, dari Splash, dan
   /// setelah S08 menyimpan lokasi.
   Future<void> refreshProfile() async {
+    // Splash kembali ke tampilan memuat selama memuat ulang, jadi Coba lagi
+    // tidak terkirim dua kali.
+    _profileError = null;
+    notifyListeners();
     await _loadProfile();
     notifyListeners();
   }

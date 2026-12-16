@@ -57,7 +57,8 @@ Future<GoRouter> pumpRouter(
     ),
   );
   if (location != null) router.go(location);
-  await tester.pumpAndSettle();
+  // pump(): indikator memuat Splash berputar terus, pumpAndSettle tidak selesai.
+  await tester.pump();
   return router;
 }
 
