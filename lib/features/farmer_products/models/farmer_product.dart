@@ -6,6 +6,7 @@ class FarmerProduct {
     required this.id,
     required this.farmerId,
     required this.categoryId,
+    this.categoryName,
     required this.name,
     required this.description,
     required this.price,
@@ -21,6 +22,7 @@ class FarmerProduct {
   final String id;
   final String farmerId;
   final int categoryId;
+  final String? categoryName;
   final String name;
   final String? description;
   final int price;
@@ -37,11 +39,13 @@ class FarmerProduct {
   factory FarmerProduct.fromJson(
     Map<String, dynamic> json, {
     required List<String> photoUrls,
+    String? categoryName,
   }) {
     return FarmerProduct(
       id: json['id'] as String,
       farmerId: json['farmer_id'] as String,
       categoryId: json['category_id'] as int,
+      categoryName: categoryName,
       name: json['name'] as String,
       description: json['description'] as String?,
       price: json['price'] as int,

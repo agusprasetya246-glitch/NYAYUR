@@ -50,13 +50,88 @@ class FarmerProductRepository {
         .eq('id', productId)
         .isFilter('archived_at', null)
         .single();
+    return _productFromRow(row);
+  }
+
+  Future<FarmerProduct?> fetchFarmerProduct({
+    required String farmerId,
+    required String productId,
+  }) async {
+    final row = await _client
+        .from('products')
+        .select(
+          'id, farmer_id, category_id, name, description, price, unit, '
+          'unit_note, stock, photo_paths, is_active, created_at, '
+          'categories(name)',
+        )
+        .eq('id', productId)
+        .eq('farmer_id', farmerId)
+        .isFilter('archived_at', null)
+        .maybeSingle();
+    if (row == null) return null;
+
+    final category = row['categories'] as Map<String, dynamic>?;
+    return _productFromRow(row, categoryName: category?['name'] as String?);
+  }
+
+  Future<void> updateStock({
+    required String farmerId,
+    required String productId,
+    required int stock,
+  }) => _updateProduct(
+    farmerId: farmerId,
+    productId: productId,
+    values: {'stock': stock},
+  );
+
+  Future<void> updateActive({
+    required String farmerId,
+    required String productId,
+    required bool isActive,
+  }) => _updateProduct(
+    farmerId: farmerId,
+    productId: productId,
+    values: {'is_active': isActive},
+  );
+
+  Future<void> archive({required String farmerId, required String productId}) =>
+      _updateProduct(
+        farmerId: farmerId,
+        productId: productId,
+        values: {'archived_at': DateTime.now().toUtc().toIso8601String()},
+      );
+
+  Future<void> _updateProduct({
+    required String farmerId,
+    required String productId,
+    required Map<String, Object?> values,
+  }) async {
+    final row = await _client
+        .from('products')
+        .update(values)
+        .eq('id', productId)
+        .eq('farmer_id', farmerId)
+        .isFilter('archived_at', null)
+        .select('id')
+        .maybeSingle();
+    if (row == null) throw StateError('Produk tidak ditemukan');
+  }
+
+  FarmerProduct _productFromRow(
+    Map<String, dynamic> row, {
+    String? categoryName,
+  }) {
     final paths = (row['photo_paths'] as List<dynamic>).cast<String>();
     final urls = paths
         .map(
           (path) => _client.storage.from('product-photos').getPublicUrl(path),
         )
         .toList();
-    return FarmerProduct.fromJson(row, photoUrls: urls);
+    return FarmerProduct.fromJson(
+      row,
+      photoUrls: urls,
+      categoryName: categoryName,
+    );
   }
 
   Future<void> save({
