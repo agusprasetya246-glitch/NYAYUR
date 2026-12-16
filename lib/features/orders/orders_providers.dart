@@ -7,6 +7,7 @@ import 'package:nyayur/features/account/providers/auth_provider.dart';
 
 import 'providers/cart_provider.dart';
 import 'providers/checkout_provider.dart';
+import 'providers/order_list_provider.dart';
 import 'repositories/cart_repository.dart';
 import 'repositories/order_repository.dart';
 
@@ -32,6 +33,11 @@ final ordersProviders = <SingleChildWidget>[
     create: (context) => CheckoutProvider(
       OrderRepository(Supabase.instance.client),
       context.read<CartProvider>(),
+    ),
+  ),
+  ChangeNotifierProvider<OrderListProvider>(
+    create: (_) => OrderListProvider(
+      OrderRepository(Supabase.instance.client),
     ),
   ),
 ];
