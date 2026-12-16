@@ -13,6 +13,9 @@ analyzer:
   exclude:
     - build/**
     - android/**
+  errors:
+    # T27: Flutter 3.50.3 menandai deprecated package:flutter/material.dart dan GlobalMaterialLocalizations; import tidak dipindah ke material_ui.
+    deprecated_member_use: ignore
 
 linter:
   # The lint rules applied to this project can be customized in the

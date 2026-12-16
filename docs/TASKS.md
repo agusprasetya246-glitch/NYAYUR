@@ -65,6 +65,7 @@ Status menjadi `Selesai` setelah Pull Request di-merge oleh ketua.
 | [T24](#t24-splash-dan-tentang-aplikasi) | Splash dan Tentang Aplikasi | Agus Prasetya | 3 | T07 | Belum mulai |
 | [T25](#t25-readme) | README | Agus Prasetya | 3 | T06 | Belum mulai |
 | [T26](#t26-integrasi-uji-akhir-dan-rilis-v100) | Integrasi, uji akhir, dan rilis v1.0.0 | Agus Prasetya | 3 | T01–T25 | Belum mulai |
+| [T27](#t27-penyesuaian-flutter-3503) | Penyesuaian Flutter 3.50.3 | Agus Prasetya | 2 | T01 | Belum mulai |
 
 ## Urutan Pengerjaan
 
@@ -201,8 +202,9 @@ Hanya dikerjakan oleh Agus Prasetya. Tujuannya agar aplikasi dapat dijalankan se
 - **Yang dikerjakan:**
   - `AuthRepository` (masuk, daftar dengan metadata peran, nama, dan nomor HP untuk trigger `handle_new_user`, keluar, sesi aktif); `ProfileRepository` bagian baca, yaitu profil sendiri beserta `pickup_locations(landmark)` ([5.3](ARCHITECTURE.md#53-ketergantungan-antarmodul)); model `Profile`.
   - `AuthProvider`: status sesi, profil, peran, status lokasi pengambilan, masuk, daftar, keluar, dan `refreshProfile()` yang dipakai S08 di T11. Didaftarkan di `account_providers.dart`.
-  - `LoginScreen` ([S01](ARCHITECTURE.md#s01-login)) dan `RegisterScreen` ([S02](ARCHITECTURE.md#s02-register)) sesuai spesifikasi, termasuk pesan "Email atau password salah" dan "Email sudah terdaftar", tanpa tautan lupa password (AK-07). Rute S01 dan S02 didaftarkan di `account_routes.dart`.
+  - `LoginScreen` ([S01](ARCHITECTURE.md#s01-login)) dan `RegisterScreen` ([S02](ARCHITECTURE.md#s02-register)) sesuai spesifikasi, termasuk pesan "Email atau password salah" dan "Email sudah terdaftar", tanpa tautan lupa password (AK-07). Rute S01 sudah terdaftar di T05; daftarkan S02 dan Splash di `account_routes.dart`.
   - Pengalihan di `AppRouter`: sesi belum diketahui → Splash (masih placeholder); belum masuk → S01; pembeli → S09; petani → S05, atau S08 jika lokasi pengambilan belum diisi; screen milik peran lain tidak dapat dibuka.
+  - Hapus dua shortcut dari T05: percabangan `MultiProvider` untuk daftar provider kosong di `lib/main.dart` dan peran sementara pembeli di `NyayurApp` (`AppRouter.create(role: UserRole.buyer)`); peran untuk shell diambil dari `AuthProvider`.
   - Unit test `AuthProvider` dan widget test S01 dan S02 (validasi, memproses, gagal koneksi) dengan fake repository.
 - **Langkah uji di HP:**
   1. Di S01, masuk sebagai P1 dengan password salah → "Email atau password salah".
@@ -304,6 +306,7 @@ Dimulai setelah T01–T06 di-merge ke `main`, kecuali T10 dan T15 yang dapat dim
   - `PickupLocationRepository` (membaca dan menyimpan `pickup_locations` milik sendiri), model `PickupLocation`, dan `PickupLocationProvider` yang menerima repository dan `LocationService` lewat konstruktor; didaftarkan di `farmer_products_providers.dart`.
   - Setelah simpan, panggil `AuthProvider.refreshProfile()` ([5.3](ARCHITECTURE.md#53-ketergantungan-antarmodul)).
   - Kondisi memuat, "Peta gagal dimuat" dengan Coba lagi, dan gagal simpan; validasi; dialog "Buang perubahan?".
+  - S08 adalah tab, dan `ShellRoute` membangun ulang screen tab setiap kali dibuka ([5.2](ARCHITECTURE.md#52-titik-sambung-modul)). Karena itu isian patokan, jam operasional, dan posisi pin yang belum disimpan disimpan sebagai draf di `PickupLocationProvider` agar tidak hilang saat petani pindah tab.
   - Unit test provider serta widget test kondisi dan validasi dengan fake.
 - **Langkah uji di HP:**
   1. Daftar sebagai petani baru → diarahkan ke S08, peta berpusat di posisi GPS.
@@ -313,6 +316,7 @@ Dimulai setelah T01–T06 di-merge ke `main`, kecuali T10 dan T15 yang dapat dim
   5. Daftarkan petani baru lain dan tolak izin lokasi → peta menampilkan seluruh Indonesia dan lokasi dipilih manual.
   6. Pilih izin "Perkiraan" di dialog Android, lalu tekan Lokasi saya → pin dapat digeser manual ke titik yang tepat sebelum Simpan.
   7. Lanskap dengan keyboard terbuka → tidak ada overflow.
+  8. Isi form S08 tanpa menyimpan (patokan, jam operasional, dan posisi pin), pindah ke tab lain, lalu kembali → isian masih ada.
 - **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T11: Lokasi Pengambilan` dibuka.
 
 ### T12 S05 Produk Saya
@@ -618,3 +622,27 @@ Dimulai setelah T01–T06 di-merge ke `main`, kecuali T10 dan T15 yang dapat dim
   1. Skenario 1–15 [test-plan](test-plan.md), masing-masing berstatus Lulus "Ya".
   2. APK rilis dipasang di HP, lalu alur utama dijalankan: masuk, katalog, checkout, dan proses pesanan.
 - **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T26: Integrasi dan rilis v1.0.0` dibuka dan di-merge; ditambah semua kasus `rls_test.sql` `LULUS`, seluruh skenario test-plan Lulus "Ya", dan GitHub Release `v1.0.0` berisi `nyayur-v1.0.0.apk` sudah terbit.
+
+---
+
+## Task Tambahan
+
+Task yang ditambahkan setelah daftar awal disusun.
+
+### T27 Penyesuaian Flutter 3.50.3
+
+- **Pemilik:** Agus Prasetya, NIM 2415051039 (ai-log: `docs/ai-log/2415051039.md`)
+- **Branch:** `t27-flutter-3-50`
+- **Bergantung pada:** T01
+- **Boleh diubah:** `android/settings.gradle.kts`, `android/gradle/wrapper/gradle-wrapper.properties`, `analysis_options.yaml`, `pubspec.lock` (hanya jika diubah `flutter pub get`), `docs/TASKS.md` (task ini)
+- **Story terkait:** – (fondasi semua story; [PRD bagian 8](PRD.md#8-kebutuhan-non-fungsional))
+- **Aturan bisnis terkait:** –
+- **Yang dikerjakan:**
+  - Seluruh tim memakai Flutter 3.50.3 (Dart 3.14.3). Pemeriksa versi Flutter 3.50.3 menggagalkan build jika Android Gradle Plugin di bawah 9.1.1, Kotlin di bawah 2.4.10, atau Gradle di bawah 9.3.1, sehingga ketiganya dinaikkan ke versi bawaan Flutter 3.50.3: Android Gradle Plugin 9.1.0 → 9.3.1, Kotlin Gradle Plugin 2.4.0 → 2.4.20, Gradle wrapper 9.3.1 → 9.5.0. `pubspec.yaml` tidak diubah karena `sdk: ^3.13.5` sudah mencakup Dart 3.14.3.
+  - Keputusan: aturan `deprecated_member_use` dimatikan di `analysis_options.yaml` (`analyzer: errors: deprecated_member_use: ignore`, dengan satu baris komentar alasan). Flutter 3.50.3 menandai `package:flutter/material.dart` (penggantinya `package:material_ui/material_ui.dart`) dan `GlobalMaterialLocalizations` sebagai deprecated, sehingga `flutter analyze` melaporkan 54 info. Import di semua file tidak diubah. Akibatnya, pemakaian API deprecated lain juga tidak lagi dilaporkan `flutter analyze`.
+  - Penyebutan versi Flutter di `docs/ARCHITECTURE.md`, `AGENTS.md`, dan `docs/TASKS.md` sudah diperiksa: tidak ada angka versi, jadi tidak ada yang diubah.
+- **Langkah uji di HP:**
+  1. Jalankan `flutter run --dart-define-from-file=..\nyayur.env` tanpa flag `--android-skip-build-dependency-validation`: build berhasil tanpa peringatan versi Gradle, Android Gradle Plugin, atau Kotlin, dan aplikasi terbuka di S01.
+  2. Masuk sebagai P1 → shell petani tampil; buka tab Akun → S03 menampilkan data P1.
+  3. Keluar, lalu masuk sebagai B1 → shell pembeli tampil.
+- **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T27: Penyesuaian Flutter 3.50.3` dibuka; ditambah `flutter build apk --debug` berhasil tanpa peringatan versi.

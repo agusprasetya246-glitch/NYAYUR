@@ -16,6 +16,7 @@ import 'package:nyayur/features/catalog/models/catalog_product.dart';
 import 'package:nyayur/features/catalog/providers/catalog_provider.dart';
 import 'package:nyayur/features/catalog/repositories/catalog_repository.dart';
 import 'package:nyayur/features/catalog/screens/catalog_home_screen.dart';
+import 'package:nyayur/features/catalog/screens/product_detail_screen.dart';
 import 'package:provider/provider.dart';
 
 class _CatalogCall {
@@ -427,14 +428,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
 
+    expect(find.byType(ProductDetailScreen), findsOneWidget);
     expect(find.text('Detail Produk'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(Scaffold).last,
-        matching: find.text('Tomat Ceri'),
-      ),
-      findsOneWidget,
-    );
   });
 
   testWidgets(

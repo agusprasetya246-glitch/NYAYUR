@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:nyayur/core/config/env.dart';
+import 'package:nyayur/core/router/app_routes.dart';
 import 'package:nyayur/core/services/location_status.dart';
 import 'package:nyayur/core/theme/app_spacing.dart';
 import 'package:nyayur/core/widgets/empty_view.dart';
@@ -10,6 +12,8 @@ import 'package:nyayur/core/widgets/product_card.dart';
 import 'package:nyayur/core/widgets/skeleton_grid.dart';
 import 'package:nyayur/features/catalog/models/catalog_product.dart';
 import 'package:nyayur/features/catalog/providers/catalog_provider.dart';
+
+import 'product_detail_screen.dart';
 
 /// Layar Beranda Katalog (S09) untuk pembeli mencari sayur terdekat.
 class CatalogHomeScreen extends StatefulWidget {
@@ -64,10 +68,13 @@ class _CatalogHomeScreenState extends State<CatalogHomeScreen> {
       onTap(product);
       return;
     }
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.push(AppRoutes.productDetail.replaceFirst(':id', product.id));
+      return;
+    }
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => _ProductDetailPlaceholderScreen(product: product),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const ProductDetailScreen()),
     );
   }
 
@@ -332,30 +339,6 @@ class _LocationBanner extends StatelessWidget {
               ),
               TextButton(onPressed: onAction, child: Text(actionLabel)),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Placeholder sementara untuk S10 Detail Produk sebelum router T05 tersedia.
-class _ProductDetailPlaceholderScreen extends StatelessWidget {
-  const _ProductDetailPlaceholderScreen({required this.product});
-
-  final CatalogProduct product;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Detail Produk')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Text(
-            product.name,
-            style: Theme.of(context).textTheme.titleMedium,
-            textAlign: TextAlign.center,
           ),
         ),
       ),
