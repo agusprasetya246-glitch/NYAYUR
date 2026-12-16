@@ -9,7 +9,8 @@ import 'screens/product_form_screen.dart';
 final farmerProductsRoutes = <GoRoute>[
   GoRoute(
     path: AppRoutes.productForm,
-    builder: (_, _) => const ProductFormScreen(),
+    builder: (_, state) =>
+        ProductFormScreen(productId: state.uri.queryParameters['id']),
   ),
   GoRoute(
     path: AppRoutes.myProductDetail,
