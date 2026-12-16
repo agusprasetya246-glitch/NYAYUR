@@ -1,5 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:nyayur/core/data/order_status.dart';
+import 'package:nyayur/core/data/user_role.dart';
+
 import '../models/price_change.dart';
 
 /// Ringkasan satu pesanan yang berhasil dibuat RPC `place_orders` (PS-01, PS-03).
@@ -15,11 +18,30 @@ typedef PlaceOrdersResult = ({
 /// Patokan dan jam operasional lokasi pengambilan petani untuk S14 (LK-01).
 typedef PickupInfo = ({String landmark, String openingHours});
 
+/// Ringkasan satu pesanan untuk kartu di S15 Daftar Pesanan (PS-03, PS-12).
+typedef OrderSummary = ({
+  String id,
+  String code,
+  String otherPartyName,
+  int itemCount,
+  int total,
+  OrderStatus status,
+  DateTime createdAt,
+});
+
 /// Satu-satunya lapisan akses Supabase untuk pesanan (ARCHITECTURE 4.1, 4.4.1).
 class OrderRepository {
   OrderRepository(this._client);
 
   final SupabaseClient _client;
+
+  static const int defaultPageSize = 20;
+  static const List<String> activeStatuses = ['pending', 'accepted', 'ready'];
+  static const List<String> historyStatuses = [
+    'completed',
+    'rejected',
+    'cancelled',
+  ];
 
   /// Membaca patokan dan jam operasional untuk daftar petani di checkout.
   Future<Map<String, PickupInfo>> fetchPickupLocations(
@@ -41,6 +63,59 @@ class OrderRepository {
       );
     }
     return result;
+  }
+
+  /// Membaca daftar pesanan sesuai peran dan tab Aktif/Riwayat (PS-12),
+  /// diurutkan dari yang terbaru dengan paginasi 20 pesanan sekali muat.
+  Future<List<OrderSummary>> fetchOrders({
+    required UserRole role,
+    required bool activeOnly,
+    int limit = defaultPageSize,
+    int offset = 0,
+  }) async {
+    final otherPartySelect = role == UserRole.buyer
+        ? 'farmer:profiles!farmer_id(full_name)'
+        : 'buyer:profiles!buyer_id(full_name)';
+    final statuses = activeOnly ? activeStatuses : historyStatuses;
+
+    final rows = await _client
+        .from('orders')
+        .select(
+          'id, code, total, status, created_at, '
+          '$otherPartySelect, '
+          'order_items(quantity)',
+        )
+        .inFilter('status', statuses)
+        .order('created_at', ascending: false)
+        .range(offset, offset + limit - 1);
+
+    return (rows as List<dynamic>)
+        .map((row) => parseOrderSummary(row as Map<String, dynamic>, role))
+        .toList();
+  }
+
+  /// Mengubah baris JSON hasil query `orders` menjadi [OrderSummary].
+  static OrderSummary parseOrderSummary(
+    Map<String, dynamic> map,
+    UserRole role,
+  ) {
+    final otherKey = role == UserRole.buyer ? 'farmer' : 'buyer';
+    final otherProfile = map[otherKey] as Map<String, dynamic>?;
+    final rawItems = map['order_items'] as List<dynamic>? ?? const [];
+    final itemCount = rawItems.fold<int>(
+      0,
+      (sum, item) => sum + ((item as Map<String, dynamic>)['quantity'] as int),
+    );
+
+    return (
+      id: map['id'] as String,
+      code: map['code'] as String,
+      otherPartyName: otherProfile?['full_name'] as String? ?? '-',
+      itemCount: itemCount,
+      total: map['total'] as int,
+      status: OrderStatus.values.byName(map['status'] as String),
+      createdAt: DateTime.parse(map['created_at'] as String),
+    );
   }
 
   /// Memanggil RPC `place_orders(items, notes)` dalam satu transaksi database.
