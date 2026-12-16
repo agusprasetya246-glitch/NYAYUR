@@ -145,6 +145,23 @@ void main() {
       expect(auth.profileError, isNull);
     });
 
+    test('memuat ulang mengosongkan error lama selama diproses', () async {
+      authRepo.currentUserId = buyerProfile.id;
+      profileRepo.error = const SocketException('Failed host lookup');
+      await auth.refreshProfile();
+      expect(auth.profileError, isA<SocketException>());
+
+      profileRepo
+        ..error = null
+        ..gate = Completer();
+      final reload = auth.refreshProfile();
+      expect(auth.profileError, isNull);
+
+      profileRepo.gate!.complete();
+      await reload;
+      expect(auth.profile, buyerProfile);
+    });
+
     test('profil hilang dari sesi tersimpan mengakhiri sesi', () async {
       authRepo.currentUserId = 'tanpa-profil';
       profileRepo.profile = null;
