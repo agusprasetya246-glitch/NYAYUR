@@ -30,7 +30,7 @@ class _CatalogCall {
   final int offset;
 }
 
-class _FakeCatalogRepository implements CatalogRepository {
+class _FakeCatalogRepository extends Fake implements CatalogRepository {
   _FakeCatalogRepository({this.onFetch});
 
   final Future<List<CatalogProduct>> Function(_CatalogCall call)? onFetch;

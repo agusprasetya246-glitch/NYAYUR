@@ -6,6 +6,7 @@ import 'package:nyayur/core/data/category_repository.dart';
 import 'package:nyayur/core/services/location_service.dart';
 
 import 'providers/catalog_provider.dart';
+import 'providers/product_detail_provider.dart';
 import 'repositories/catalog_repository.dart';
 
 /// Provider Modul 3, digabung di `MultiProvider` (`lib/main.dart`).
@@ -19,5 +20,11 @@ final catalogProviders = <SingleChildWidget>[
         locationService: const LocationService(),
       );
     },
+  ),
+  ChangeNotifierProvider<ProductDetailProvider>(
+    create: (_) => ProductDetailProvider(
+      catalogRepository: CatalogRepository(Supabase.instance.client),
+      locationService: const LocationService(),
+    ),
   ),
 ];
