@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyayur/features/account/providers/profile_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../fakes/fake_auth_repository.dart';
 import '../fakes/fake_profile_repository.dart';
@@ -74,5 +76,60 @@ void main() {
     profileRepo.gate!.complete();
     await switchAccount;
     expect(provider.profile, buyerProfile);
+  });
+
+  test(
+    'menyimpan: saving selama proses, nilai diteruskan ke repository',
+    () async {
+      final photo = Uint8List.fromList([1, 2, 3]);
+      profileRepo.gate = Completer();
+      final save = provider.save(
+        fullName: 'Pak Tani Baru',
+        phone: '081211112222',
+        bio: 'Sayur organik',
+        photo: photo,
+      );
+      expect(provider.saving, isTrue);
+
+      profileRepo.gate!.complete();
+      expect(await save, isNull);
+      expect(provider.saving, isFalse);
+      // Profil baru langsung dipakai dari hasil update, tanpa fetch.
+      expect(provider.profile?.fullName, 'Pak Tani Baru');
+      expect(profileRepo.fetchCount, 0);
+      expect(profileRepo.updated, (
+        id: farmerProfile.id,
+        fullName: 'Pak Tani Baru',
+        phone: '081211112222',
+        bio: 'Sayur organik',
+        photo: photo,
+      ));
+    },
+  );
+
+  test('gagal menyimpan mengembalikan pesan sesuai jenis error', () async {
+    Future<String?> saveWith(Object error) {
+      profileRepo.error = error;
+      return provider.save(
+        fullName: 'Pak Tani',
+        phone: '081298765432',
+        bio: '',
+      );
+    }
+
+    expect(
+      await saveWith(const SocketException('Failed host lookup')),
+      'Tidak ada koneksi internet',
+    );
+    expect(
+      await saveWith(const StorageException('Payload too large')),
+      'Gagal mengunggah foto, coba lagi',
+    );
+    expect(
+      await saveWith(const PostgrestException(message: 'check violation')),
+      'Gagal menyimpan profil, coba lagi',
+    );
+    expect(provider.saving, isFalse);
+    expect(profileRepo.updated, isNull);
   });
 }
