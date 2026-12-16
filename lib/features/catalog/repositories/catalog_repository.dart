@@ -2,9 +2,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:nyayur/features/catalog/models/catalog_product.dart';
 
-/// Repository katalog untuk mengakses RPC `public.get_catalog`.
+/// Repository katalog untuk mengakses RPC `public.get_catalog`, detail produk,
+/// dan URL publik foto di Storage.
 class CatalogRepository {
   const CatalogRepository(this._client);
+
+  static const String productPhotosBucket = 'product-photos';
+  static const String avatarsBucket = 'avatars';
 
   final SupabaseClient _client;
 
@@ -38,5 +42,53 @@ class CatalogRepository {
     return rows
         .map((row) => CatalogProduct.fromJson(row as Map<String, dynamic>))
         .toList();
+  }
+
+  /// Mengambil detail produk aktif dan tidak diarsipkan (termasuk stok 0 untuk
+  /// label "Habis"). Mengembalikan `null` jika tidak tersedia atau petani belum
+  /// memiliki lokasi pengambilan (LK-02).
+  Future<CatalogProduct?> fetchProductDetail(String productId) async {
+    final row = await _client
+        .from('products')
+        .select(
+          'id, farmer_id, name, description, price, unit, unit_note, stock, '
+          'photo_paths, created_at, categories(name), '
+          'profiles(full_name, avatar_path, pickup_locations(lat, lng))',
+        )
+        .eq('id', productId)
+        .eq('is_active', true)
+        .isFilter('archived_at', null)
+        .maybeSingle();
+
+    if (row == null) return null;
+
+    final profile = row['profiles'] as Map<String, dynamic>?;
+    final rawPickup = profile?['pickup_locations'];
+    final hasPickupLocation = switch (rawPickup) {
+      Map<String, dynamic>() => true,
+      List<dynamic>() => rawPickup.isNotEmpty,
+      _ => false,
+    };
+    if (profile == null || !hasPickupLocation) return null;
+
+    return CatalogProduct.fromDetailJson(row);
+  }
+
+  /// URL publik foto produk pada bucket `product-photos`.
+  String? productPhotoUrl(String path) => _publicUrl(productPhotosBucket, path);
+
+  /// URL publik foto profil petani pada bucket `avatars`.
+  String? avatarUrl(String? path) {
+    if (path == null) return null;
+    return _publicUrl(avatarsBucket, path);
+  }
+
+  String? _publicUrl(String bucket, String path) {
+    final trimmed = path.trim();
+    if (trimmed.isEmpty) return null;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    return _client.storage.from(bucket).getPublicUrl(trimmed);
   }
 }

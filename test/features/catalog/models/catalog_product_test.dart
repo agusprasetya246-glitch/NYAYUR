@@ -115,4 +115,72 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('fromDetailJson membaca detail produk lengkap termasuk stok 0', () {
+    final product = CatalogProduct.fromDetailJson({
+      'id': '5eed0000-0000-4000-8000-000000000004',
+      'farmer_id': '11111111-1111-4111-8111-111111111111',
+      'name': 'Cabai Rawit',
+      'description': 'Pedas, cocok untuk sambal.',
+      'price': 8000,
+      'unit': 'pack',
+      'unit_note': '±100 g',
+      'stock': 0,
+      'photo_paths': ['seed/cabai-rawit.jpg', 'seed/cabai-2.jpg'],
+      'created_at': '2026-12-13T02:00:00Z',
+      'categories': {'name': 'Bumbu & Rempah'},
+      'profiles': {
+        'full_name': 'Made Sutama',
+        'avatar_path': 'farmer-1/avatar.jpg',
+        'pickup_locations': {'lat': -8.112, 'lng': 115.088},
+      },
+    });
+
+    expect(product.id, '5eed0000-0000-4000-8000-000000000004');
+    expect(product.farmerId, '11111111-1111-4111-8111-111111111111');
+    expect(product.farmerName, 'Made Sutama');
+    expect(product.farmerAvatarPath, 'farmer-1/avatar.jpg');
+    expect(product.farmerLat, -8.112);
+    expect(product.farmerLng, 115.088);
+    expect(product.name, 'Cabai Rawit');
+    expect(product.description, 'Pedas, cocok untuk sambal.');
+    expect(product.categoryName, 'Bumbu & Rempah');
+    expect(product.price, 8000);
+    expect(product.unit, ProductUnit.pack);
+    expect(product.unitNote, '±100 g');
+    expect(product.stock, 0);
+    expect(product.photoPaths, ['seed/cabai-rawit.jpg', 'seed/cabai-2.jpg']);
+    expect(product.createdAt, DateTime.utc(2026, 12, 13, 2));
+    expect(product.distanceKm, isNull);
+  });
+
+  test('fromDetailJson menerima field opsional null dan pickup list', () {
+    final product = CatalogProduct.fromDetailJson({
+      'id': 'prod-2',
+      'farmer_id': 'farmer-2',
+      'name': 'Tomat Merah',
+      'description': null,
+      'price': 12000,
+      'unit': 'kg',
+      'unit_note': null,
+      'stock': 5,
+      'photo_paths': ['seed/tomat.jpg'],
+      'created_at': '2026-12-13T03:00:00Z',
+      'categories': null,
+      'profiles': {
+        'full_name': 'Ketut Ayu',
+        'avatar_path': null,
+        'pickup_locations': [
+          {'lat': -8, 'lng': 115},
+        ],
+      },
+    });
+
+    expect(product.description, isNull);
+    expect(product.unitNote, isNull);
+    expect(product.categoryName, isNull);
+    expect(product.farmerAvatarPath, isNull);
+    expect(product.farmerLat, -8.0);
+    expect(product.farmerLng, 115.0);
+  });
 }
