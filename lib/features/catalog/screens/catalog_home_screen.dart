@@ -210,7 +210,7 @@ class _CatalogHomeScreenState extends State<CatalogHomeScreen> {
     CatalogProvider provider,
     int crossAxisCount,
   ) {
-    if (provider.error != null && provider.products.isEmpty) {
+    if (provider.error != null) {
       return [
         SliverToBoxAdapter(
           child: Padding(

@@ -12,6 +12,7 @@ import 'package:nyayur/core/router/app_routes.dart';
 import 'package:nyayur/core/services/location_service.dart';
 import 'package:nyayur/core/services/location_status.dart';
 import 'package:nyayur/core/theme/app_theme.dart';
+import 'package:nyayur/core/widgets/error_view.dart';
 import 'package:nyayur/core/widgets/product_card.dart';
 import 'package:nyayur/core/widgets/skeleton_grid.dart';
 import 'package:nyayur/features/catalog/models/catalog_product.dart';
@@ -320,6 +321,119 @@ void main() {
       await tester.pump();
 
       expect(find.text('Wortel Segar'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'refresh gagal dengan SocketException setelah data tampil memunculkan ErrorView lalu Coba lagi memulihkan data',
+    (tester) async {
+      var shouldFail = false;
+      var batch = 1;
+      final provider = CatalogProvider(
+        catalogRepository: _FakeCatalogRepository(
+          onFetch: (_) async {
+            if (shouldFail) throw const SocketException('offline');
+            return [_makeProduct(batch, name: 'Bayam Segar $batch')];
+          },
+        ),
+        categoryRepository: _FakeCategoryRepository(),
+        locationService: _FakeLocationService(),
+      );
+
+      await tester.pumpWidget(_buildScreen(provider));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Bayam Segar 1'), findsOneWidget);
+      expect(find.byType(ErrorView), findsNothing);
+
+      shouldFail = true;
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(ErrorView), findsOneWidget);
+      expect(find.text('Tidak ada koneksi internet'), findsOneWidget);
+      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.text('Bayam Segar 1'), findsNothing);
+
+      shouldFail = false;
+      batch = 2;
+      await tester.tap(find.text('Coba lagi'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(ErrorView), findsNothing);
+      expect(find.text('Bayam Segar 2'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'pencarian dan pergantian kategori yang gagal menampilkan ErrorView dan Coba lagi memulihkan data',
+    (tester) async {
+      var shouldFail = false;
+      final provider = CatalogProvider(
+        catalogRepository: _FakeCatalogRepository(
+          onFetch: (call) async {
+            if (shouldFail) throw const SocketException('offline');
+            if (call.categoryId == 1) {
+              return [_makeProduct(3, name: 'Sawi Hijau')];
+            }
+            if (call.search == 'tomat') {
+              return [_makeProduct(2, name: 'Tomat Segar')];
+            }
+            return [_makeProduct(1, name: 'Bayam Hijau')];
+          },
+        ),
+        categoryRepository: _FakeCategoryRepository(),
+        locationService: _FakeLocationService(),
+      );
+
+      await tester.pumpWidget(_buildScreen(provider));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Bayam Hijau'), findsOneWidget);
+
+      // Pencarian gagal saat offline.
+      shouldFail = true;
+      await tester.enterText(find.byType(TextField), 'tomat');
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump();
+
+      expect(find.byType(ErrorView), findsOneWidget);
+      expect(find.text('Tidak ada koneksi internet'), findsOneWidget);
+      expect(find.text('Bayam Hijau'), findsNothing);
+
+      shouldFail = false;
+      await tester.tap(find.text('Coba lagi'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(ErrorView), findsNothing);
+      expect(find.text('Tomat Segar'), findsOneWidget);
+
+      // Pergantian kategori gagal saat offline.
+      shouldFail = true;
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Sayur Daun'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(ErrorView), findsOneWidget);
+      expect(find.text('Tidak ada koneksi internet'), findsOneWidget);
+      expect(find.text('Tomat Segar'), findsNothing);
+
+      shouldFail = false;
+      await tester.tap(find.text('Coba lagi'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(ErrorView), findsNothing);
+      expect(find.text('Sawi Hijau'), findsOneWidget);
     },
   );
 

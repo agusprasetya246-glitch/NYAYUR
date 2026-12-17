@@ -11,6 +11,7 @@ import 'package:nyayur/core/data/product_unit.dart';
 import 'package:nyayur/core/services/location_service.dart';
 import 'package:nyayur/core/services/location_status.dart';
 import 'package:nyayur/core/theme/app_theme.dart';
+import 'package:nyayur/core/widgets/error_view.dart';
 import 'package:nyayur/core/widgets/map_preview.dart';
 import 'package:nyayur/core/widgets/product_card.dart';
 import 'package:nyayur/core/widgets/skeleton_grid.dart';
@@ -553,6 +554,61 @@ void main() {
     expect(repo.fetchedFarmerIds, hasLength(2));
     expect(find.text('Sayur Batch 2'), findsOneWidget);
   });
+
+  testWidgets(
+    'refresh gagal dengan SocketException setelah data tampil memunculkan ErrorView lalu Coba lagi memulihkan data',
+    (tester) async {
+      var shouldFail = false;
+      var refreshBatch = 1;
+      final repo = _FakeCatalogRepository(
+        onFetchStore: (_) async {
+          if (shouldFail) throw const SocketException('offline');
+          return _sampleStore(
+            products: [
+              _makeProduct(
+                id: 'prod-$refreshBatch',
+                name: 'Sayur Batch $refreshBatch',
+              ),
+            ],
+          );
+        },
+      );
+      final provider = FarmerStoreProvider(
+        catalogRepository: repo,
+        locationService: _FakeLocationService(),
+      );
+
+      await tester.pumpWidget(_buildTestScreen(provider: provider));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Sayur Batch 1'), findsOneWidget);
+      expect(find.byType(ErrorView), findsNothing);
+
+      shouldFail = true;
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(ErrorView), findsOneWidget);
+      expect(find.text('Tidak ada koneksi internet'), findsOneWidget);
+      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.text('Sayur Batch 1'), findsNothing);
+
+      shouldFail = false;
+      refreshBatch = 2;
+      await tester.tap(find.text('Coba lagi'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(ErrorView), findsNothing);
+      expect(find.text('Sayur Batch 2'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'tata letak bebas overflow pada portrait (360x640) dan landscape (640x360)',
