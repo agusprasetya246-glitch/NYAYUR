@@ -16,7 +16,7 @@
 
 | Akun | Peran | Cara dibuat | Tersedia setelah |
 | --- | --- | --- | --- |
-| P1, P2 | Petani | Mendaftar lewat S02 sebagai Petani, lalu `supabase/seed_dev.sql` mengisi profil, lokasi pengambilan, dan produk contoh ([ARCHITECTURE 4.7](ARCHITECTURE.md#47-konfigurasi-dan-data)) | T02, T06 |
+| P1, P2 | Petani | Dibuat di dashboard Supabase, lalu `supabase/seed_dev.sql` mengisi profil, lokasi pengambilan, dan produk contoh ([ARCHITECTURE 4.7](ARCHITECTURE.md#47-konfigurasi-dan-data)) | T02 |
 | B1, B2 | Pembeli | Mendaftar lewat S02 di aplikasi | T06 |
 | Petani baru | Petani | Mendaftar lewat S02, belum mengisi lokasi pengambilan | T06 |
 
@@ -42,30 +42,30 @@ Status menjadi `Selesai` setelah Pull Request di-merge oleh ketua.
 | [T01](#t01-proyek-flutter-dan-konfigurasi) | Proyek Flutter dan konfigurasi | Agus Prasetya | 1 | – | Selesai |
 | [T02](#t02-migrasi-database-dan-seed_dev) | Migrasi database dan seed_dev | Agus Prasetya | 1 | – | Selesai |
 | [T03](#t03-tema-data-bersama-dan-utilitas) | Tema, data bersama, dan utilitas | Agus Prasetya | 1 | T01 | Selesai |
-| [T04](#t04-komponen-bersama-dan-locationservice) | Komponen bersama dan LocationService | Agus Prasetya | 1 | T03 | Belum mulai |
-| [T05](#t05-router-shell-dan-placeholder) | Router, shell, dan placeholder | Agus Prasetya | 1 | T03 | Belum mulai |
-| [T06](#t06-autentikasi-s01-login-dan-s02-register) | Autentikasi, S01 Login, dan S02 Register | Agus Prasetya | 1 | T02, T04, T05 | Belum mulai |
-| [T07](#t07-s03-akun-saya-dan-keluar) | S03 Akun Saya dan keluar | Agus Prasetya | 2 | T06 | Belum mulai |
-| [T08](#t08-s04-edit-profil) | S04 Edit Profil | Agus Prasetya | 2 | T07 | Belum mulai |
-| [T09](#t09-uji-rls-dan-fungsi-pesanan) | Uji RLS dan fungsi pesanan | Agus Prasetya | 2 | T06 | Belum mulai |
-| [T10](#t10-komponen-mappreview) | Komponen MapPreview | I Wayan Agus Wredhi Putra | 2 | T04 | Belum mulai |
-| [T11](#t11-s08-lokasi-pengambilan) | S08 Lokasi Pengambilan | I Wayan Agus Wredhi Putra | 2 | T06 | Belum mulai |
-| [T12](#t12-s05-produk-saya) | S05 Produk Saya | I Wayan Agus Wredhi Putra | 2 | T06 | Belum mulai |
-| [T13](#t13-s06-form-tambahedit-produk) | S06 Form Tambah/Edit Produk | I Wayan Agus Wredhi Putra | 2 | T12 | Belum mulai |
-| [T14](#t14-s07-detail-produk-saya) | S07 Detail Produk Saya | I Wayan Agus Wredhi Putra | 2 | T13 | Belum mulai |
-| [T15](#t15-komponen-productcard) | Komponen ProductCard | Ni Putu Sapna Maharani | 2 | T04 | Belum mulai |
-| [T16](#t16-s09-beranda-katalog) | S09 Beranda Katalog | Ni Putu Sapna Maharani | 2 | T15 | Belum mulai |
-| [T17](#t17-s10-detail-produk) | S10 Detail Produk | Ni Putu Sapna Maharani | 2 | T16, T20 | Belum mulai |
-| [T18](#t18-s11-profil-toko-petani) | S11 Profil Toko Petani | Ni Putu Sapna Maharani | 2 | T17, T10 | Belum mulai |
+| [T04](#t04-komponen-bersama-dan-locationservice) | Komponen bersama dan LocationService | Agus Prasetya | 1 | T03 | selesai |
+| [T05](#t05-router-shell-dan-placeholder) | Router, shell, dan placeholder | Agus Prasetya | 1 | T03 | selesai |
+| [T06](#t06-autentikasi-s01-login-dan-s02-register) | Autentikasi, S01 Login, dan S02 Register | Agus Prasetya | 1 | T02, T04, T05 | selesai |
+| [T07](#t07-s03-akun-saya-dan-keluar) | S03 Akun Saya dan keluar | Agus Prasetya | 2 | T06 | selesai |
+| [T08](#t08-s04-edit-profil) | S04 Edit Profil | Agus Prasetya | 2 | T07 | selesai |
+| [T09](#t09-uji-rls-dan-fungsi-pesanan) | Uji RLS dan fungsi pesanan | Agus Prasetya | 2 | T06 | selesai |
+| [T10](#t10-komponen-mappreview) | Komponen MapPreview | I Wayan Agus Wredhi Putra | 2 | T04 | selesai |
+| [T11](#t11-s08-lokasi-pengambilan) | S08 Lokasi Pengambilan | I Wayan Agus Wredhi Putra | 2 | T06 | selesai |
+| [T12](#t12-s05-produk-saya) | S05 Produk Saya | I Wayan Agus Wredhi Putra | 2 | T06 | selesai |
+| [T13](#t13-s06-form-tambahedit-produk) | S06 Form Tambah/Edit Produk | I Wayan Agus Wredhi Putra | 2 | T12 | selesai |
+| [T14](#t14-s07-detail-produk-saya) | S07 Detail Produk Saya | I Wayan Agus Wredhi Putra | 2 | T13 | selesai |
+| [T15](#t15-komponen-productcard) | Komponen ProductCard | Ni Putu Sapna Maharani | 2 | T04 | selesai |
+| [T16](#t16-s09-beranda-katalog) | S09 Beranda Katalog | Ni Putu Sapna Maharani | 2 | T15 | selesai |
+| [T17](#t17-s10-detail-produk) | S10 Detail Produk | Ni Putu Sapna Maharani | 2 | T16, T20 | selesai |
+| [T18](#t18-s11-profil-toko-petani) | S11 Profil Toko Petani | Ni Putu Sapna Maharani | 2 | T17, T10 | selesai |
 | [T19](#t19-s12-peta-petani-terdekat) | S12 Peta Petani Terdekat | Ni Putu Sapna Maharani | 2 | T18 | Belum mulai |
-| [T20](#t20-cartrepository-cartprovider-dan-s13-keranjang) | CartRepository, CartProvider, dan S13 Keranjang | Putu Krisna Wiryatama | 2 | T06 (uji HP: T07, T17) | Belum mulai |
-| [T21](#t21-s14-checkout) | S14 Checkout | Putu Krisna Wiryatama | 2 | T20 (uji HP: T17) | Belum mulai |
-| [T22](#t22-s15-daftar-pesanan) | S15 Daftar Pesanan | Putu Krisna Wiryatama | 2 | T21 | Belum mulai |
-| [T23](#t23-s16-detail-pesanan) | S16 Detail Pesanan | Putu Krisna Wiryatama | 2 | T22, T10 | Belum mulai |
-| [T24](#t24-splash-dan-tentang-aplikasi) | Splash dan Tentang Aplikasi | Agus Prasetya | 3 | T07 | Belum mulai |
-| [T25](#t25-readme) | README | Agus Prasetya | 3 | T06 | Belum mulai |
-| [T26](#t26-integrasi-uji-akhir-dan-rilis-v100) | Integrasi, uji akhir, dan rilis v1.0.0 | Agus Prasetya | 3 | T01–T25 | Belum mulai |
-| [T27](#t27-penyesuaian-flutter-3503) | Penyesuaian Flutter 3.50.3 | Agus Prasetya | 2 | T01 | Belum mulai |
+| [T20](#t20-cartrepository-cartprovider-dan-s13-keranjang) | CartRepository, CartProvider, dan S13 Keranjang | Putu Krisna Wiryatama | 2 | T06 (uji HP: T07, T17) | selesai |
+| [T21](#t21-s14-checkout) | S14 Checkout | Putu Krisna Wiryatama | 2 | T20 (uji HP: T17) | selesai |
+| [T22](#t22-s15-daftar-pesanan) | S15 Daftar Pesanan | Putu Krisna Wiryatama | 2 | T21 | selesai |
+| [T23](#t23-s16-detail-pesanan) | S16 Detail Pesanan | Putu Krisna Wiryatama | 2 | T22, T10 | selesai |
+| [T24](#t24-splash-dan-tentang-aplikasi) | Splash dan Tentang Aplikasi | Agus Prasetya | 3 | T07 | selesai |
+| [T25](#t25-readme) | README | Agus Prasetya | 3 | T06 | selesai |
+| [T26](#t26-integrasi-uji-akhir-dan-rilis-v100) | Integrasi, uji akhir, dan rilis v1.0.0 | Agus Prasetya | 3 | T01–T25 | Dikerjakan |
+| [T27](#t27-penyesuaian-flutter-3503) | Penyesuaian Flutter 3.50.3 | Agus Prasetya | 2 | T01 | selesai |
 
 ## Urutan Pengerjaan
 
