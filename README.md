@@ -232,11 +232,11 @@ Rincian lengkap ada di [ARCHITECTURE bagian 6](docs/ARCHITECTURE.md#6-kepemilika
 
 ## Unduh dan Pasang APK
 
-Tautan unduhan `nyayur-v1.0.0.apk` ditambahkan di bagian ini saat rilis v1.0.0 di [T26](docs/TASKS.md#t26-integrasi-uji-akhir-dan-rilis-v100), sesuai langkah rilis di [ARCHITECTURE bagian 8](docs/ARCHITECTURE.md#8-rilis).
+Unduh `nyayur-v1.0.0.apk` dari halaman rilis [Nyayur v1.0.0](https://github.com/agusprasetya246-glitch/NYAYUR/releases/tag/v1.0.0). Tautan ini aktif setelah rilis v1.0.0 diterbitkan di [T26](docs/TASKS.md#t26-integrasi-uji-akhir-dan-rilis-v100), sesuai langkah rilis di [ARCHITECTURE bagian 8](docs/ARCHITECTURE.md#8-rilis).
 
 Cara memasang di HP Android:
 
-1. Unduh `nyayur-v1.0.0.apk` dari halaman **Releases** repository ini.
+1. Buka halaman rilis di atas dari HP, lalu ketuk `nyayur-v1.0.0.apk` di bagian **Assets** untuk mengunduhnya.
 2. Buka file tersebut. Jika diminta, izinkan aplikasi browser atau pengelola file untuk memasang aplikasi dari sumber ini (**Instal aplikasi tidak dikenal**).
 3. Ketuk **Instal**, lalu buka **Nyayur** dan masuk atau daftar.
 

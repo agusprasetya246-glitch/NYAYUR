@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import 'package:nyayur/core/data/user_role.dart';
 import 'package:nyayur/features/account/account_routes.dart';
@@ -12,6 +13,7 @@ import 'package:nyayur/features/farmer_products/farmer_products_routes.dart';
 import 'package:nyayur/features/farmer_products/screens/my_products_screen.dart';
 import 'package:nyayur/features/farmer_products/screens/pickup_location_screen.dart';
 import 'package:nyayur/features/orders/orders_routes.dart';
+import 'package:nyayur/features/orders/providers/cart_provider.dart';
 import 'package:nyayur/features/orders/screens/cart_screen.dart';
 import 'package:nyayur/features/orders/screens/order_list_screen.dart';
 
@@ -168,9 +170,32 @@ class _AppShell extends StatelessWidget {
         onDestinationSelected: (index) => context.go(tabs[index].path),
         destinations: [
           for (final tab in tabs)
-            NavigationDestination(icon: Icon(tab.icon), label: tab.label),
+            NavigationDestination(
+              icon: tab.path == AppRoutes.cart
+                  ? _CartTabIcon(tab.icon)
+                  : Icon(tab.icon),
+              label: tab.label,
+            ),
         ],
       ),
+    );
+  }
+}
+
+/// Ikon tab Keranjang dengan jumlah item dari [CartProvider] (ARCHITECTURE
+/// 5.3), sama seperti ikon keranjang di S10.
+class _CartTabIcon extends StatelessWidget {
+  const _CartTabIcon(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = context.select<CartProvider, int>((cart) => cart.itemCount);
+    return Badge.count(
+      count: count,
+      isLabelVisible: count > 0,
+      child: Icon(icon),
     );
   }
 }

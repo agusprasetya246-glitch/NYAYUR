@@ -8,10 +8,12 @@ import 'package:nyayur/features/account/providers/auth_provider.dart';
 import 'package:nyayur/features/account/screens/login_screen.dart';
 import 'package:nyayur/features/account/screens/register_screen.dart';
 import 'package:nyayur/features/account/screens/splash_screen.dart';
+import 'package:nyayur/features/orders/providers/cart_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/account/fakes/fake_auth_repository.dart';
 import '../../features/account/fakes/fake_profile_repository.dart';
+import '../../features/orders/fakes/fake_cart_repository.dart';
 
 /// Screen tab tiruan berisi path-nya, agar test tidak bergantung pada isi
 /// dan provider screen tab milik modul lain.
@@ -39,7 +41,8 @@ Future<AuthProvider> signedIn(Profile profile) async {
 }
 
 /// Memasang router di layar 360×640 lalu membuka [location], jika ada.
-/// RenderFlex overflow membuat test gagal.
+/// Tab Keranjang membaca [CartProvider] palsu yang kosong. RenderFlex overflow
+/// membuat test gagal.
 Future<GoRouter> pumpRouter(
   WidgetTester tester,
   AuthProvider auth, [
@@ -51,8 +54,14 @@ Future<GoRouter> pumpRouter(
   final router = AppRouter.create(auth, tabScreens: _tabStubs);
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    ChangeNotifierProvider.value(
-      value: auth,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: auth),
+        ChangeNotifierProvider(
+          create: (_) =>
+              CartProvider(FakeCartRepository(), FakeLocationService()),
+        ),
+      ],
       child: MaterialApp.router(routerConfig: router),
     ),
   );
@@ -86,6 +95,26 @@ void main() {
       'Pesanan': AppRoutes.orders,
       'Akun': AppRoutes.account,
     });
+  });
+
+  testWidgets('tab Keranjang menampilkan jumlah item dari CartProvider', (
+    tester,
+  ) async {
+    await pumpRouter(tester, await signedIn(buyerProfile));
+    final count = find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('3'),
+    );
+    expect(count, findsNothing);
+
+    final cart = tester.element(find.byType(NavigationBar)).read<CartProvider>();
+    await cart.addItem(sampleCartItem(productId: 'p1', quantity: 3));
+    await tester.pump();
+    expect(count, findsOneWidget);
+
+    await cart.removeItem('p1');
+    await tester.pump();
+    expect(count, findsNothing);
   });
 
   testWidgets('shell petani menampilkan 4 tab', (tester) async {
