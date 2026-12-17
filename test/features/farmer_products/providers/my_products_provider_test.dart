@@ -51,6 +51,51 @@ void main() {
       ]);
     },
   );
+
+  test(
+    'detail menyimpan stok, status aktif, dan arsip lewat repository',
+    () async {
+      final repository = FakeFarmerProductRepository()
+        ..detailProduct = product('produk-detail');
+      final provider = MyProductsProvider(repository);
+
+      await provider.loadDetail(
+        farmerId: 'farmer-1',
+        productId: 'produk-detail',
+      );
+      expect(provider.detailProduct?.id, 'produk-detail');
+
+      expect(await provider.updateStock(8), isTrue);
+      expect(repository.savedStock, 8);
+      expect(provider.detailProduct?.stock, 8);
+
+      expect(await provider.updateActive(false), isTrue);
+      expect(repository.updatedIsActive, isFalse);
+      expect(provider.detailProduct?.isActive, isFalse);
+
+      expect(
+        await provider.archiveDetail(),
+        isTrue,
+        reason: '${provider.actionError}',
+      );
+      expect(repository.archivedProductIds, ['produk-detail']);
+      expect(provider.detailProduct, isNull);
+    },
+  );
+
+  test('gagal mengubah status mempertahankan status produk semula', () async {
+    final original = product('produk-detail');
+    final repository = FakeFarmerProductRepository()
+      ..detailProduct = original
+      ..actionError = StateError('offline');
+    final provider = MyProductsProvider(repository);
+    await provider.loadDetail(farmerId: 'farmer-1', productId: 'produk-detail');
+
+    expect(await provider.updateActive(false), isFalse);
+    expect(provider.detailProduct?.isActive, original.isActive);
+    expect(provider.updatingActive, isFalse);
+    expect(provider.actionError, isA<StateError>());
+  });
 }
 
 FarmerProduct product(String id, {int stock = 4, bool isActive = true}) {
