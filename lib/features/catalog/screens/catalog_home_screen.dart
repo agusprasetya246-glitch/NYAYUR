@@ -13,8 +13,6 @@ import 'package:nyayur/core/widgets/skeleton_grid.dart';
 import 'package:nyayur/features/catalog/models/catalog_product.dart';
 import 'package:nyayur/features/catalog/providers/catalog_provider.dart';
 
-import 'product_detail_screen.dart';
-
 /// Layar Beranda Katalog (S09) untuk pembeli mencari sayur terdekat.
 class CatalogHomeScreen extends StatefulWidget {
   const CatalogHomeScreen({super.key, this.onProductTap});
@@ -62,20 +60,15 @@ class _CatalogHomeScreenState extends State<CatalogHomeScreen> {
     context.read<CatalogProvider>().clearFilters();
   }
 
-  void _openProductDetail(CatalogProduct product) {
+  Future<void> _openProductDetail(CatalogProduct product) async {
     final onTap = widget.onProductTap;
     if (onTap != null) {
       onTap(product);
       return;
     }
-    final router = GoRouter.maybeOf(context);
-    if (router != null) {
-      router.push(AppRoutes.productDetail.replaceFirst(':id', product.id));
-      return;
-    }
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const ProductDetailScreen()),
-    );
+    await context.push(AppRoutes.productDetail.replaceFirst(':id', product.id));
+    if (!mounted) return;
+    await context.read<CatalogProvider>().refresh();
   }
 
   String? _resolvePhotoUrl(List<String> photoPaths) {

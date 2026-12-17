@@ -3,10 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:nyayur/core/data/category.dart';
 import 'package:nyayur/core/data/category_repository.dart';
 import 'package:nyayur/core/data/product_unit.dart';
+import 'package:nyayur/core/router/app_routes.dart';
 import 'package:nyayur/core/services/location_service.dart';
 import 'package:nyayur/core/services/location_status.dart';
 import 'package:nyayur/core/theme/app_theme.dart';
@@ -16,7 +18,6 @@ import 'package:nyayur/features/catalog/models/catalog_product.dart';
 import 'package:nyayur/features/catalog/providers/catalog_provider.dart';
 import 'package:nyayur/features/catalog/repositories/catalog_repository.dart';
 import 'package:nyayur/features/catalog/screens/catalog_home_screen.dart';
-import 'package:nyayur/features/catalog/screens/product_detail_screen.dart';
 import 'package:provider/provider.dart';
 
 class _CatalogCall {
@@ -409,28 +410,78 @@ void main() {
     expect(catalogRepo.calls.last.offset, 0);
   });
 
-  testWidgets('ketuk produk membuka halaman placeholder S10 Detail Produk', (
-    tester,
-  ) async {
-    final provider = CatalogProvider(
-      catalogRepository: _FakeCatalogRepository(
-        onFetch: (_) async => [_makeProduct(1, name: 'Tomat Ceri')],
-      ),
-      categoryRepository: _FakeCategoryRepository(),
-      locationService: _FakeLocationService(),
-    );
+  testWidgets(
+    'ketuk produk membuka S10 lalu memuat ulang katalog saat kembali',
+    (tester) async {
+      var fetchCount = 0;
+      final catalogRepo = _FakeCatalogRepository(
+        onFetch: (_) async {
+          fetchCount++;
+          return [
+            _makeProduct(
+              1,
+              name: fetchCount == 1 ? 'Tomat Ceri' : 'Tomat Ceri Segar',
+            ),
+          ];
+        },
+      );
+      final provider = CatalogProvider(
+        catalogRepository: catalogRepo,
+        categoryRepository: _FakeCategoryRepository(),
+        locationService: _FakeLocationService(),
+      );
+      String? openedProductId;
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const CatalogHomeScreen()),
+          GoRoute(
+            path: AppRoutes.productDetail,
+            builder: (_, state) {
+              openedProductId = state.pathParameters['id'];
+              return Scaffold(
+                appBar: AppBar(title: const Text('Detail Produk')),
+                body: Text('Produk $openedProductId'),
+              );
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
 
-    await tester.pumpWidget(_buildScreen(provider));
-    await tester.pump();
-    await tester.pump();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<CatalogProvider>.value(
+          value: provider,
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
 
-    await tester.tap(find.byType(ProductCard));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('Tomat Ceri'), findsOneWidget);
+      expect(catalogRepo.calls, hasLength(1));
 
-    expect(find.byType(ProductDetailScreen), findsOneWidget);
-    expect(find.text('Detail Produk'), findsOneWidget);
-  });
+      await tester.tap(find.byType(ProductCard));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      expect(openedProductId, 'prod-1');
+      expect(find.text('Detail Produk'), findsOneWidget);
+      expect(find.text('Produk prod-1'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump();
+
+      expect(find.byType(CatalogHomeScreen), findsOneWidget);
+      expect(catalogRepo.calls, hasLength(2));
+      expect(find.text('Tomat Ceri Segar'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'bebas overflow di potret, lanskap, dan lanskap dengan keyboard',
