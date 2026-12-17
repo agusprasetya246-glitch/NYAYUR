@@ -72,6 +72,35 @@ class CatalogProduct {
     );
   }
 
+  /// Memetakan baris produk aktif seorang petani untuk halaman Profil Toko (S11).
+  factory CatalogProduct.fromStoreProductJson(
+    Map<String, dynamic> json, {
+    required String farmerId,
+    required String farmerName,
+    String? farmerAvatarPath,
+    required double farmerLat,
+    required double farmerLng,
+  }) {
+    final category = json['categories'] as Map<String, dynamic>?;
+    return CatalogProduct(
+      id: json['id'] as String,
+      farmerId: (json['farmer_id'] as String?) ?? farmerId,
+      farmerName: farmerName,
+      farmerAvatarPath: farmerAvatarPath,
+      farmerLat: farmerLat,
+      farmerLng: farmerLng,
+      name: json['name'] as String,
+      price: (json['price'] as num).toInt(),
+      unit: ProductUnit.values.byName(json['unit'] as String),
+      unitNote: json['unit_note'] as String?,
+      stock: (json['stock'] as num).toInt(),
+      photoPaths: List<String>.from(json['photo_paths'] as List<dynamic>),
+      createdAt: DateTime.parse(json['created_at'] as String),
+      categoryName: category?['name'] as String?,
+      description: json['description'] as String?,
+    );
+  }
+
   final String id;
   final String farmerId;
   final String farmerName;

@@ -12,6 +12,7 @@ import 'package:nyayur/features/account/providers/auth_provider.dart';
 import 'package:nyayur/features/farmer_products/farmer_products_routes.dart';
 import 'package:nyayur/features/farmer_products/models/farmer_product.dart';
 import 'package:nyayur/features/farmer_products/providers/my_products_provider.dart';
+import 'package:nyayur/features/farmer_products/providers/product_form_provider.dart';
 import 'package:nyayur/features/farmer_products/screens/my_product_detail_screen.dart';
 import 'package:nyayur/features/farmer_products/screens/my_products_screen.dart';
 import 'package:provider/provider.dart';
@@ -19,6 +20,7 @@ import 'package:provider/provider.dart';
 import '../../../core/widgets/test_app.dart';
 import '../../account/fakes/fake_auth_repository.dart';
 import '../../account/fakes/fake_profile_repository.dart';
+import '../fakes/fake_category_repository.dart';
 import '../fakes/fake_farmer_product_repository.dart';
 
 void main() {
@@ -27,6 +29,7 @@ void main() {
   late AuthProvider authProvider;
   late FakeFarmerProductRepository repository;
   late MyProductsProvider productsProvider;
+  late ProductFormProvider productFormProvider;
 
   setUp(() async {
     authRepository = FakeAuthRepository(
@@ -38,6 +41,10 @@ void main() {
     await authProvider.refreshProfile();
     repository = FakeFarmerProductRepository();
     productsProvider = MyProductsProvider(repository);
+    productFormProvider = ProductFormProvider(
+      FakeCategoryRepository(),
+      repository,
+    );
   });
 
   Widget buildSubject() => MultiProvider(
@@ -69,6 +76,7 @@ void main() {
     providers: [
       ChangeNotifierProvider.value(value: authProvider),
       ChangeNotifierProvider.value(value: productsProvider),
+      ChangeNotifierProvider.value(value: productFormProvider),
     ],
     child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
   );
@@ -195,7 +203,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Tambah produk'));
     await tester.pumpAndSettle();
-    expect(find.text('Form Produk'), findsOneWidget);
+    expect(find.text('Tambah Produk'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

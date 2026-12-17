@@ -11,6 +11,7 @@ import 'package:nyayur/core/theme/app_theme.dart';
 import 'package:nyayur/core/widgets/skeleton_list.dart';
 import 'package:nyayur/features/account/models/profile.dart';
 import 'package:nyayur/features/account/providers/auth_provider.dart';
+import 'package:nyayur/features/orders/providers/order_detail_provider.dart';
 import 'package:nyayur/features/orders/providers/order_list_provider.dart';
 import 'package:nyayur/features/orders/screens/order_detail_screen.dart';
 import 'package:nyayur/features/orders/screens/order_list_screen.dart';
@@ -18,6 +19,7 @@ import 'package:provider/provider.dart';
 
 import '../../account/fakes/fake_auth_repository.dart';
 import '../../account/fakes/fake_profile_repository.dart';
+import '../fakes/fake_cart_repository.dart';
 import '../fakes/fake_order_repository.dart';
 
 Future<(AuthProvider, FakeOrderRepository, OrderListProvider)> _setup(
@@ -57,6 +59,12 @@ Widget _wrapRouter(AuthProvider auth, OrderListProvider provider) {
     providers: [
       ChangeNotifierProvider<AuthProvider>.value(value: auth),
       ChangeNotifierProvider<OrderListProvider>.value(value: provider),
+      ChangeNotifierProvider<OrderDetailProvider>.value(
+        value: OrderDetailProvider(
+          FakeOrderRepository(),
+          FakeLocationService(),
+        ),
+      ),
     ],
     child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
   );
