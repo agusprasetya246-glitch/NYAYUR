@@ -64,10 +64,10 @@ Status menjadi `Selesai` setelah Pull Request di-merge oleh ketua.
 | [T23](#t23-s16-detail-pesanan) | S16 Detail Pesanan | Putu Krisna Wiryatama | 2 | T22, T10 | selesai |
 | [T24](#t24-splash-dan-tentang-aplikasi) | Splash dan Tentang Aplikasi | Agus Prasetya | 3 | T07 | selesai |
 | [T25](#t25-readme) | README | Agus Prasetya | 3 | T06 | selesai |
-| [T26](#t26-integrasi-uji-akhir-dan-rilis-v100) | Integrasi, uji akhir, dan rilis v1.0.0 | Agus Prasetya | 3 | T01–T25 | Dikerjakan |
+| [T26](#t26-integrasi-uji-akhir-dan-rilis-v100) | Integrasi, uji akhir, dan rilis v1.0.0 | Agus Prasetya | 3 | T01–T25 | selesai |
 | [T27](#t27-penyesuaian-flutter-3503) | Penyesuaian Flutter 3.50.3 | Agus Prasetya | 2 | T01 | selesai |
 | [T28](#t28-perbaikan-beranda-katalog) | Perbaikan Beranda Katalog | Ni Putu Sapna Maharani | 3 | T16 | Selesai |
-| [T29](#t29-pesan-gagal-koneksi-di-katalog) | Pesan gagal koneksi di Katalog | Ni Putu Sapna Maharani | 3 | T16, T18 | Dikerjakan |
+| [T29](#t29-pesan-gagal-koneksi-di-katalog) | Pesan gagal koneksi di Katalog | Ni Putu Sapna Maharani | 3 | T16, T18 | selesai |
 
 ## Urutan Pengerjaan
 
