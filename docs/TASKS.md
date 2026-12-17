@@ -16,7 +16,7 @@
 
 | Akun | Peran | Cara dibuat | Tersedia setelah |
 | --- | --- | --- | --- |
-| P1, P2 | Petani | Dibuat di dashboard Supabase, lalu `supabase/seed_dev.sql` mengisi profil, lokasi pengambilan, dan produk contoh ([ARCHITECTURE 4.7](ARCHITECTURE.md#47-konfigurasi-dan-data)) | T02 |
+| P1, P2 | Petani | Mendaftar lewat S02 sebagai Petani, lalu `supabase/seed_dev.sql` mengisi profil, lokasi pengambilan, dan produk contoh ([ARCHITECTURE 4.7](ARCHITECTURE.md#47-konfigurasi-dan-data)) | T02, T06 |
 | B1, B2 | Pembeli | Mendaftar lewat S02 di aplikasi | T06 |
 | Petani baru | Petani | Mendaftar lewat S02, belum mengisi lokasi pengambilan | T06 |
 
