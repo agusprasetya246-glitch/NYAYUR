@@ -57,15 +57,17 @@ Status menjadi `Selesai` setelah Pull Request di-merge oleh ketua.
 | [T16](#t16-s09-beranda-katalog) | S09 Beranda Katalog | Ni Putu Sapna Maharani | 2 | T15 | selesai |
 | [T17](#t17-s10-detail-produk) | S10 Detail Produk | Ni Putu Sapna Maharani | 2 | T16, T20 | selesai |
 | [T18](#t18-s11-profil-toko-petani) | S11 Profil Toko Petani | Ni Putu Sapna Maharani | 2 | T17, T10 | selesai |
-| [T19](#t19-s12-peta-petani-terdekat) | S12 Peta Petani Terdekat | Ni Putu Sapna Maharani | 2 | T18 | Belum mulai |
+| [T19](#t19-s12-peta-petani-terdekat) | S12 Peta Petani Terdekat | Ni Putu Sapna Maharani | 2 | T18 | Selesai |
 | [T20](#t20-cartrepository-cartprovider-dan-s13-keranjang) | CartRepository, CartProvider, dan S13 Keranjang | Putu Krisna Wiryatama | 2 | T06 (uji HP: T07, T17) | selesai |
 | [T21](#t21-s14-checkout) | S14 Checkout | Putu Krisna Wiryatama | 2 | T20 (uji HP: T17) | selesai |
 | [T22](#t22-s15-daftar-pesanan) | S15 Daftar Pesanan | Putu Krisna Wiryatama | 2 | T21 | selesai |
 | [T23](#t23-s16-detail-pesanan) | S16 Detail Pesanan | Putu Krisna Wiryatama | 2 | T22, T10 | selesai |
 | [T24](#t24-splash-dan-tentang-aplikasi) | Splash dan Tentang Aplikasi | Agus Prasetya | 3 | T07 | selesai |
 | [T25](#t25-readme) | README | Agus Prasetya | 3 | T06 | selesai |
-| [T26](#t26-integrasi-uji-akhir-dan-rilis-v100) | Integrasi, uji akhir, dan rilis v1.0.0 | Agus Prasetya | 3 | T01–T25 | Dikerjakan |
+| [T26](#t26-integrasi-uji-akhir-dan-rilis-v100) | Integrasi, uji akhir, dan rilis v1.0.0 | Agus Prasetya | 3 | T01–T25 | selesai |
 | [T27](#t27-penyesuaian-flutter-3503) | Penyesuaian Flutter 3.50.3 | Agus Prasetya | 2 | T01 | selesai |
+| [T28](#t28-perbaikan-beranda-katalog) | Perbaikan Beranda Katalog | Ni Putu Sapna Maharani | 3 | T16 | Selesai |
+| [T29](#t29-pesan-gagal-koneksi-di-katalog) | Pesan gagal koneksi di Katalog | Ni Putu Sapna Maharani | 3 | T16, T18 | selesai |
 
 ## Urutan Pengerjaan
 
@@ -646,3 +648,39 @@ Task yang ditambahkan setelah daftar awal disusun.
   2. Masuk sebagai P1 → shell petani tampil; buka tab Akun → S03 menampilkan data P1.
   3. Keluar, lalu masuk sebagai B1 → shell pembeli tampil.
 - **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T27: Penyesuaian Flutter 3.50.3` dibuka; ditambah `flutter build apk --debug` berhasil tanpa peringatan versi.
+
+### T28 Perbaikan Beranda Katalog
+
+- **Pemilik:** Ni Putu Sapna Maharani, NIM 2415051024 (ai-log: `docs/ai-log/2415051024.md`)
+- **Branch:** `t28-perbaikan-beranda`
+- **Bergantung pada:** T16
+- **Boleh diubah:** `lib/features/catalog/`, `test/features/catalog/`
+- **Asal:** temuan pemeriksaan integrasi T26 ([ARCHITECTURE 5.2](ARCHITECTURE.md#52-titik-sambung-modul))
+- **Story terkait:** – (navigasi S09 → S10)
+- **Aturan bisnis terkait:** – ([5.2](ARCHITECTURE.md#52-titik-sambung-modul))
+- **Yang dikerjakan:**
+  - S09 memuat ulang data setelah kembali dari S10, sesuai aturan screen pemanggil di 5.2.
+  - Cadangan `Navigator.push(ProductDetailScreen())` tanpa `productId` di `CatalogHomeScreen` dihapus.
+- **Langkah uji di HP:**
+  1. B1 membuka S09, ketuk produk → S10 terbuka.
+  2. Kembali ke S09 → data Beranda dimuat ulang tanpa error, pencarian dan kategori yang dipilih tetap.
+- **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T28: Perbaikan Beranda Katalog` dibuka.
+
+### T29 Pesan gagal koneksi di Katalog
+
+- **Pemilik:** Ni Putu Sapna Maharani, NIM 2415051024 (ai-log: `docs/ai-log/2415051024.md`)
+- **Branch:** `t29-gagal-koneksi-katalog`
+- **Bergantung pada:** T16, T18
+- **Boleh diubah:** `lib/features/catalog/`, `test/features/catalog/`
+- **Asal:** temuan uji akhir T26 (skenario 14 di [test-plan.md](test-plan.md))
+- **Story terkait:** – ([PRD bagian 8](PRD.md#8-kebutuhan-non-fungsional), kondisi gagal koneksi)
+- **Aturan bisnis terkait:** – ([ARCHITECTURE 2](ARCHITECTURE.md#2-spesifikasi-screen), kondisi gagal koneksi)
+- **Yang dikerjakan:**
+  - Saat memuat ulang, mencari, atau mengganti kategori gagal karena offline, S09 menampilkan `ErrorView` dengan tombol **Coba lagi**, walaupun sebelumnya sudah ada data.
+  - S11 diperiksa dan diperbaiki dengan cara yang sama bila masalahnya sama.
+- **Langkah uji di HP:**
+  1. B1 membuka S09 sampai produk tampil, lalu internet dimatikan.
+  2. Tarik untuk memuat ulang, cari "bayam", atau pilih chip kategori → tampil "Tidak ada koneksi internet" dengan tombol Coba lagi.
+  3. Nyalakan internet, ketuk Coba lagi → produk tampil lagi.
+  4. Ulangi langkah 1–3 dengan tarik untuk memuat ulang di S11.
+- **Definisi selesai:** `flutter analyze` bersih, `flutter test` lulus, ai-log ditambahkan, Pull Request `T29: Pesan gagal koneksi di Katalog` dibuka.
