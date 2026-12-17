@@ -677,4 +677,101 @@ void main() {
       );
     },
   );
+
+  test(
+    'fetchFarmerMap mengirim koordinat GPS aktif dan mem-parsing hasil RPC',
+    () async {
+      String? calledFn;
+      Map<String, dynamic>? calledParams;
+
+      final client = _FakeSupabaseClient(
+        onRpc: (fn, params) async {
+          calledFn = fn;
+          calledParams = params;
+          return [
+            {
+              'farmer_id': '11111111-1111-4111-8111-111111111111',
+              'farmer_name': 'Made Sutama',
+              'farmer_avatar_path': 'farmer-1/avatar.jpg',
+              'farmer_lat': -8.112,
+              'farmer_lng': 115.088,
+              'product_count': 3,
+              'distance_km': 0.9,
+            },
+          ];
+        },
+      );
+      final repository = CatalogRepository(client);
+
+      final pins = await repository.fetchFarmerMap(lat: -8.12, lng: 115.088);
+
+      expect(calledFn, 'get_farmer_map');
+      expect(calledParams, {'lat': -8.12, 'lng': 115.088});
+      expect(pins, hasLength(1));
+      expect(pins.single.farmerId, '11111111-1111-4111-8111-111111111111');
+      expect(pins.single.farmerName, 'Made Sutama');
+      expect(pins.single.farmerAvatarPath, 'farmer-1/avatar.jpg');
+      expect(pins.single.farmerLat, -8.112);
+      expect(pins.single.farmerLng, 115.088);
+      expect(pins.single.productCount, 3);
+      expect(pins.single.distanceKm, 0.9);
+    },
+  );
+
+  test('fetchFarmerMap mengirim lat dan lng null saat tanpa GPS', () async {
+    Map<String, dynamic>? calledParams;
+
+    final client = _FakeSupabaseClient(
+      onRpc: (_, params) async {
+        calledParams = params;
+        return [
+          {
+            'farmer_id': '22222222-2222-4222-8222-222222222222',
+            'farmer_name': 'Ketut Ayu',
+            'farmer_avatar_path': null,
+            'farmer_lat': -8.13,
+            'farmer_lng': 115.1,
+            'product_count': 2,
+            'distance_km': null,
+          },
+        ];
+      },
+    );
+    final repository = CatalogRepository(client);
+
+    final pins = await repository.fetchFarmerMap();
+
+    expect(calledParams, {'lat': null, 'lng': null});
+    expect(pins, hasLength(1));
+    expect(pins.single.farmerName, 'Ketut Ayu');
+    expect(pins.single.farmerAvatarPath, isNull);
+    expect(pins.single.distanceKm, isNull);
+  });
+
+  test(
+    'fetchFarmerMap meneruskan SocketException dan PostgrestException',
+    () async {
+      final networkRepo = CatalogRepository(
+        _FakeSupabaseClient(
+          onRpc: (_, _) async => throw const SocketException('offline'),
+        ),
+      );
+      await expectLater(
+        networkRepo.fetchFarmerMap(lat: -8.12, lng: 115.088),
+        throwsA(isA<SocketException>()),
+      );
+
+      final serverRepo = CatalogRepository(
+        _FakeSupabaseClient(
+          onRpc: (_, _) async => throw const PostgrestException(
+            message: 'RPC get_farmer_map gagal',
+          ),
+        ),
+      );
+      await expectLater(
+        serverRepo.fetchFarmerMap(),
+        throwsA(isA<PostgrestException>()),
+      );
+    },
+  );
 }

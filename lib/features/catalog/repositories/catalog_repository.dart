@@ -1,10 +1,12 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:nyayur/features/catalog/models/catalog_product.dart';
+import 'package:nyayur/features/catalog/models/farmer_map_pin.dart';
 import 'package:nyayur/features/catalog/models/farmer_store.dart';
 
-/// Repository katalog untuk mengakses RPC `public.get_catalog`, detail produk,
-/// profil toko petani, dan URL publik foto di Storage.
+/// Repository katalog untuk mengakses RPC `public.get_catalog`,
+/// `public.get_farmer_map`, detail produk, profil toko petani, dan URL publik
+/// foto di Storage.
 class CatalogRepository {
   const CatalogRepository(this._client);
 
@@ -115,6 +117,20 @@ class CatalogRepository {
         .order('created_at', ascending: false);
 
     return FarmerStore.fromJson(profileRow, productRows: productRows);
+  }
+
+  /// Mengambil daftar pin petani yang memiliki lokasi pengambilan dan minimal
+  /// satu produk tersedia dari RPC `get_farmer_map` (S12).
+  Future<List<FarmerMapPin>> fetchFarmerMap({double? lat, double? lng}) async {
+    final response = await _client.rpc(
+      'get_farmer_map',
+      params: <String, dynamic>{'lat': lat, 'lng': lng},
+    );
+
+    final rows = response as List<dynamic>;
+    return rows
+        .map((row) => FarmerMapPin.fromJson(row as Map<String, dynamic>))
+        .toList();
   }
 
   /// URL publik foto produk pada bucket `product-photos`.
