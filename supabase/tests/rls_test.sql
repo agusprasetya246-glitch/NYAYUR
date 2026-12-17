@@ -1,6 +1,7 @@
 -- T09: uji RLS, GRANT, dan fungsi pesanan, ARCHITECTURE 7.4. Tidak berisi password.
--- Jalankan seluruh file di SQL Editor setelah semua migrasi, seed_dev.sql, dan pendaftaran
--- B1 serta B2 lewat aplikasi. Isi UUID keempat akun dari Authentication -> Users.
+-- Jalankan seluruh file di SQL Editor setelah semua migrasi, pendaftaran P1 dan P2 (Petani)
+-- serta B1 dan B2 (Pembeli) lewat aplikasi, dan seed_dev.sql. Isi UUID keempat akun dari
+-- Authentication -> Users.
 -- Semua isi dibungkus begin ... rollback, jadi produk dan pesanan uji tidak tertinggal.
 -- SQL Editor tidak menampilkan raise notice, jadi hasil setiap kasus juga dicatat ke tabel
 -- hasil_uji yang ditampilkan di akhir: kolom hasil berisi LULUS atau GAGAL beserta keterangan.

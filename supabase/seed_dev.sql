@@ -1,6 +1,7 @@
 -- Data uji pengembangan, ARCHITECTURE 4.7. Bukan migrasi dan tidak berisi password.
--- Jalankan di SQL Editor setelah semua migrasi dan setelah dua akun petani uji dibuat di
--- Authentication -> Users. Boleh dijalankan ulang: data contoh kembali ke kondisi awal.
+-- Jalankan di SQL Editor setelah semua migrasi dan setelah dua akun petani uji (P1, P2)
+-- didaftarkan lewat layar Daftar (S02) sebagai Petani. Boleh dijalankan ulang: data contoh
+-- kembali ke kondisi awal.
 -- Foto contoh diunggah ke bucket product-photos, folder seed/: bayam.jpg, tomat.jpg, wortel.jpg,
 -- cabai-rawit.jpg, kangkung.jpg, timun.jpg, buncis.jpg, jamur-tiram.jpg.
 

@@ -29,7 +29,7 @@
 | AK-04 | Profil dan peran dibuat otomatis oleh database dari data pendaftaran. Peran tidak dapat diubah. Email tidak dapat diubah dari aplikasi. |
 | AK-05 | Nomor HP petani dapat dilihat semua pengguna yang sudah masuk. Nomor HP pembeli hanya dapat dilihat oleh petani yang memiliki pesanan dengannya. |
 | AK-06 | Keluar (logout) menghapus sesi dan cache keranjang akun tersebut dari perangkat. |
-| AK-07 | Tidak ada fitur lupa password. Akun uji yang lupa password dihapus lalu dibuat ulang lewat dashboard Supabase. |
+| AK-07 | Tidak ada fitur lupa password. Akun uji tidak dihapus, karena profil, lokasi pengambilan, produk, dan pesanannya ikut terhapus, dan UUID akun baru berbeda sehingga isian uji RLS harus diganti. Password akun uji yang lupa diganti lewat SQL Editor ([README, Lupa password](../README.md#lupa-password)). Komentar di awal migrasi `20261213000001_enums_tables.sql` yang menyebut akun uji dapat dihapus lewat dashboard sudah tidak berlaku; file migrasi lama tidak diubah. |
 
 ### 1.2 Lokasi dan Jarak
 
@@ -531,7 +531,7 @@ Lokasi pengambilan tidak disalin ke pesanan. Detail Pesanan selalu menampilkan l
 | `quantity` | integer | Lebih dari 0 |
 | `subtotal` | integer | |
 
-Relasi ke `auth.users`, `profiles`, `products`, dan `orders` memakai `ON DELETE CASCADE` agar akun uji dapat dihapus lewat dashboard (AK-07), sehingga menghapus akun ikut menghapus produk dan pesanannya, termasuk dari riwayat pihak lain, dan akun yang datanya dipakai untuk uji atau demo tidak boleh dihapus.
+Relasi ke `auth.users`, `profiles`, `products`, dan `orders` memakai `ON DELETE CASCADE` agar tidak ada data yang tertinggal tanpa pemilik jika sebuah akun dihapus. Akibatnya, menghapus akun ikut menghapus produk dan pesanannya, termasuk dari riwayat pihak lain, sehingga akun uji dan akun yang datanya dipakai untuk demo tidak dihapus (AK-07).
 
 ### 4.4 Fungsi dan trigger database
 
@@ -685,11 +685,11 @@ Isi file:
 Langkah menjalankan:
 
 1. Jalankan semua migrasi di `supabase/migrations/`.
-2. Buat dua akun petani uji di dashboard Supabase: **Authentication → Users → Add user → Create new user**, isi email dan password, lalu centang **Auto Confirm User**. Akun ini dibuat tanpa metadata pendaftaran, sehingga belum punya profil sampai seed dijalankan; jangan dipakai masuk ke aplikasi sebelum langkah 5. Simpan password akun uji di luar repository.
+2. Daftarkan dua akun petani uji, P1 dan P2, lewat layar Daftar (S02) di aplikasi dengan peran **Petani**. Profilnya dibuat otomatis dari data pendaftaran (AK-04), lalu seed mengganti nama dan nomor HP-nya. Setelah mendaftar, petani diarahkan ke Lokasi Pengambilan (S08); lokasinya tidak perlu diisi karena diisi seed di langkah 5. Simpan email dan password akun uji di luar repository.
 3. Di dashboard Supabase, buka **Storage → product-photos**, buat folder `seed/`, lalu unggah gambar contoh dengan nama file yang dirujuk seed (misalnya `bayam.jpg`).
-4. Isi email, nama, nomor HP, dan koordinat akun petani uji di bagian atas `seed_dev.sql`.
-5. Buka **SQL Editor** di dashboard Supabase, tempel isi `seed_dev.sql`, lalu jalankan. SQL Editor berjalan sebagai pemilik database, sehingga tidak terhalang RLS.
-6. Masuk sebagai akun pembeli: produk contoh tampil di S09. Ulangi langkah 5 kapan saja untuk mengembalikan data contoh ke kondisi awal.
+4. Buka **SQL Editor** di dashboard Supabase, tempel seluruh isi `seed_dev.sql` ke query baru, lalu ganti email, nama, nomor HP, dan koordinat akun petani uji di bagian atasnya. Nilai ini diganti di SQL Editor, bukan di file repository, agar file tetap berisi contoh.
+5. Jalankan dengan **Run**. SQL Editor berjalan sebagai pemilik database, sehingga tidak terhalang RLS.
+6. Masuk sebagai akun pembeli: produk contoh tampil di S09. Ulangi langkah 4–5 kapan saja untuk mengembalikan data contoh ke kondisi awal.
 
 ## 5. Komponen per Modul
 
